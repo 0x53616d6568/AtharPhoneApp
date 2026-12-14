@@ -206,7 +206,7 @@ export default function RegisterScreen() {
       <View style={styles.summaryRow}>
         <Text variant="bodySm">
           {total !== null
-            ? `${translate('{n} ملفّ', locale, { n: formatNumber(total) })}${hasFilters ? ` ${translate('مطابق', locale)}` : ''}`
+            ? `${translate('{n} ملفّ', locale, { n: formatNumber(total) })}${hasFilters ? ` ${translate('مطابق', locale)}` : ''}${activeRegionName ? ` · ${translate('الجهة: {name}', locale, { name: activeRegionName })}` : ''}${from ? ` · ${translate('من {from} إلى {to}', locale, { from, to: to ?? '…' })}` : ''}`
             : translate('نتائج البحث', locale)}
         </Text>
         {hasFilters ? (
@@ -224,14 +224,6 @@ export default function RegisterScreen() {
         ) : null}
       </View>
 
-      {activeRegionName || from ? (
-        <Card style={styles.filterCard}>
-          <Text variant="bodySm">
-            {activeRegionName ? translate('الجهة: {name}', locale, { name: activeRegionName }) : ''}
-            {from ? `${activeRegionName ? '  ·  ' : ''}${translate('من {from} إلى {to}', locale, { from, to: to ?? '…' })}` : ''}
-          </Text>
-        </Card>
-      ) : null}
 
       {showInitialLoading ? (
         <LoadingState label="جارٍ البحث في السجل…" />
@@ -303,7 +295,7 @@ const styles = StyleSheet.create({
   searchInput: { marginBottom: spacing.sm },
   chipScroll: { marginHorizontal: -layout.gutter, marginBottom: spacing.sm },
   chipRow: { gap: spacing.sm, paddingHorizontal: layout.gutter, paddingVertical: spacing.xs },
-  sortRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
+  sortRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.sm },
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

@@ -108,6 +108,9 @@
     P.myspace = P.space.concat([['click', 'مساحتي']]);
 
     var SCENARIOS = {
+      home: [],
+      register: [['click', 'السجل']],
+      candle: [['click', 'شمعة']],
       gate: P.gate,
       access: P.gate.concat([['demo', 'لم يبدأ'], ['click', 'طلب الانضمام']]),
       pending: P.gate.concat([['demo', 'قيد المراجعة'], ['click', 'متابعة الطلب']]),

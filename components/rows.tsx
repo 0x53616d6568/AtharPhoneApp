@@ -3,11 +3,13 @@
  */
 
 import React, { useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Card, Icon, Text } from './ui';
+import { MosaicMark } from './identity/MosaicMark';
+import { JasmineGarland } from './identity/JasmineChain';
 import { colors, radius, spacing } from '../lib/design-tokens';
 import { ageAt, formatDate, formatNumber } from '../lib/format';
-import { localized } from '../lib/i18n';
+import { isRTL, localized } from '../lib/i18n';
 import { useLocale } from '../lib/locale';
 import { translate } from '../lib/translate';
 import type { MartyrSummary, MonumentSummary } from '../types/api';
@@ -25,28 +27,54 @@ export function MartyrRow({
   const place =
     localized(martyr.death_place, locale) || localized(martyr.region?.name, locale);
 
+  // Screen readers announce the whole row, not just the name.
+  const dateLabel = formatDate(martyr.death_date, locale);
+  const ageLabel = age !== null ? translate('{n} سنة', locale, { n: age }) : null;
+  const rowLabel = [name, dateLabel, ageLabel, place]
+    .filter(Boolean)
+    .join(locale === 'ar' ? '، ' : ', ');
+
+  // Horizontal jasmine strand in the space between the data and the arrow,
+  // narrower on small screens so it never reaches the date line.
+  const { width: windowWidth } = useWindowDimensions();
+  const garlandWidth = Math.round(Math.min(58, Math.max(40, windowWidth * 0.13)));
+
   return (
     <Card
       onPress={onPress}
-      accessibilityLabel={name}
+      accessibilityLabel={rowLabel}
       style={styles.rowCard}
     >
+      {/* Horizontal jasmine strand in the middle of the card, in the space
+          between the data and the arrow, just inside the arrow. Absolutely
+          positioned (and drawn first, so text paints above it) so the card
+          keeps its height, the name stays first, and the text keeps its
+          full width on narrow screens. */}
+      {windowWidth >= 340 ? (
+        <View
+          style={[styles.garlandSide, isRTL(locale) ? { left: 38 } : { right: 38 }]}
+          pointerEvents="none"
+        >
+          <JasmineGarland width={garlandWidth} />
+        </View>
+      ) : null}
       <View style={styles.rowInner}>
+        <MosaicMark size={30} />
         <View style={styles.rowBody}>
           <Text variant="title" numberOfLines={1}>
             {name}
           </Text>
           <View style={styles.metaRow}>
-            <Icon name="calendar" size={13} color={colors.mute} />
-            <Text variant="bodySm" numberOfLines={1}>
+            <Icon name="calendar" size={15} color={colors.mute} />
+            <Text variant="bodySm" style={styles.metaText} numberOfLines={1}>
               {formatDate(martyr.death_date, locale)}
               {age !== null ? `  ·  ${translate('{n} سنة', locale, { n: age })}` : ''}
             </Text>
           </View>
           {place ? (
             <View style={styles.metaRow}>
-              <Icon name="pin" size={13} color={colors.mute} />
-              <Text variant="bodySm" numberOfLines={1}>
+              <Icon name="pin" size={15} color={colors.mute} />
+              <Text variant="bodySm" style={styles.metaText} numberOfLines={1}>
                 {place}
               </Text>
             </View>
@@ -162,6 +190,9 @@ export function BarRow({
 }
 
 const styles = StyleSheet.create({
+  garlandSide: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
+
+  metaText: { fontSize: 15, lineHeight: 24 },
   rowCard: { padding: spacing.md, marginBottom: spacing.md },
   rowInner: {
     flexDirection: 'row',

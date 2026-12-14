@@ -1,0 +1,34 @@
+# Local development stack: database + service.
+# Usage: docker compose up --build
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: athar
+      POSTGRES_PASSWORD: athar
+      POSTGRES_DB: athar_family
+    ports:
+      - '5439:5432'
+    volumes:
+      - family-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U athar -d athar_family']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  service:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://athar:athar@db:5432/athar_family
+      HOST: 0.0.0.0
+      PORT: '4310'
+      CORS_ORIGINS: ''
+    ports:
+      - '4310:4310'
+
+volumes:
+  family-db:

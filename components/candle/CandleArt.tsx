@@ -44,7 +44,6 @@ const H = 320;
 
 const OLIVE = colors.flame;
 const OLIVE_SOFT = colors.flame2;
-const OLIVE_DARK = colors.flameDark;
 const EMBER = colors.gold;
 const OCHRE = '#d9a96f';
 const LIGHT = '#f3dcb4';
@@ -56,7 +55,7 @@ const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 /* ------------------------------------------------------------ the wreath */
 
-const WREATH = { cx: 130, cy: 296, rx: 92, ry: 18 };
+const WREATH = { cx: 130, cy: 292, rx: 92, ry: 15 };
 
 const point = (theta: number) => {
   const rad = (theta * Math.PI) / 180;
@@ -120,29 +119,6 @@ const BEADS = Array.from({ length: 29 }, (_, index) => {
   return { ...outward(base), last: index === 28 };
 });
 
-/** Almond leaf: one path reused at different positions, angles and tones. */
-function Leaf({
-  x,
-  y,
-  angle,
-  size = 1,
-  fill = OLIVE,
-}: {
-  x: number;
-  y: number;
-  angle: number;
-  size?: number;
-  fill?: string;
-}) {
-  return (
-    <G transform={`translate(${x} ${y}) rotate(${angle}) scale(${size})`}>
-      <Path d="M0 0 C 5 -3.6 12 -3.6 17 0 C 12 3.6 5 3.6 0 0 Z" fill={fill} />
-      <Path d="M1 0 L 15 0" stroke={CREAM} strokeWidth={0.5} opacity={0.45} />
-    </G>
-  );
-}
-
-/** Five-petal jasmine blossom; scale 1 is about 22px across. */
 function Jasmine({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   return (
     <G transform={`translate(${x} ${y}) scale(${scale})`}>
@@ -157,7 +133,7 @@ function Jasmine({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) 
           <Path d="M 0 -2 L 0 -15" stroke={colors.line} strokeWidth={0.4} opacity={0.7} />
         </G>
       ))}
-      <Circle cx={0} cy={0} r={3} fill={EMBER} />
+      <Circle cx={0} cy={0} r={3} fill={colors.gold} />
       <Circle cx={0} cy={0} r={1.3} fill={CREAM} opacity={0.7} />
     </G>
   );
@@ -173,6 +149,14 @@ function Bud({ x, y, angle = 0 }: { x: number; y: number; angle?: number }) {
         strokeWidth={0.8}
       />
       <Path d="M 0 0 L 0 -7" stroke={colors.line} strokeWidth={0.4} opacity={0.7} />
+    </G>
+  );
+}
+
+function Leaf({ x, y, angle, fill }: { x: number; y: number; angle: number; fill: string }) {
+  return (
+    <G transform={`translate(${x} ${y}) rotate(${angle})`}>
+      <Path d="M 0 0 C -4 -5 -3 -12 0 -15 C 3 -12 4 -5 0 0 Z" fill={fill} stroke={colors.line} strokeWidth={0.5} />
     </G>
   );
 }
@@ -340,7 +324,7 @@ export function CandleArt({ lit }: { lit: boolean }) {
         <Path
           d="M 74 302 L 74 168 C 74 118 92 82 130 50 C 168 82 186 118 186 168 L 186 302"
           fill="none"
-          stroke={OLIVE}
+          stroke={colors.gold}
           strokeWidth={1.4}
           strokeLinecap="round"
           opacity={0.85}
@@ -348,12 +332,12 @@ export function CandleArt({ lit }: { lit: boolean }) {
         <Path
           d="M 81 302 L 81 170 C 81 124 98 90 130 62 C 162 90 179 124 179 170 L 179 302"
           fill="none"
-          stroke={OLIVE_SOFT}
+          stroke={colors.gold}
           strokeWidth={0.8}
           strokeLinecap="round"
           opacity={0.45}
         />
-        <Path d="M 130 38 l 4 6 l -4 6 l -4 -6 Z" fill={OLIVE} opacity={0.55} />
+        <Path d="M 130 38 l 4 6 l -4 6 l -4 -6 Z" fill={colors.gold} opacity={0.7} />
         <Path d="M 44 302 L 216 302" stroke={colors.line} strokeWidth={1} />
 
         {/* 29 beads: one for each day of the revolution */}
@@ -364,31 +348,30 @@ export function CandleArt({ lit }: { lit: boolean }) {
               cx={bead.x}
               cy={bead.y}
               r={bead.last ? 2.4 : 1.3}
-              fill={bead.last ? EMBER : OLIVE}
+              fill={bead.last ? colors.goldInk : colors.gold}
               opacity={bead.last ? 0.95 : 0.5 + (index % 3) * 0.08}
             />
           ))}
         </G>
 
         {/* ------------------------------------------ wreath, back half */}
-        <Path d={BACK_ARC} fill="none" stroke={OLIVE_SOFT} strokeWidth={1.2} />
-        {[215, 240, 300, 325].map((theta) => (
-          <Leaf
+        <Path d={BACK_ARC} fill="none" stroke={colors.gold} strokeWidth={1.4} />
+        {[200, 225, 250, 275, 300, 325, 345].map((theta, index) => (
+          <Jasmine
             key={theta}
             x={point(theta).x}
-            y={point(theta).y}
-            angle={tangent(theta) + 38}
-            size={0.8}
-            fill={OLIVE_SOFT}
+            y={point(theta).y - 2}
+            scale={index === 3 ? 0.55 : 0.45}
           />
         ))}
-        <Jasmine x={point(205).x} y={point(205).y} scale={0.45} />
-        <Jasmine x={point(335).x} y={point(335).y} scale={0.45} />
+        {[212, 262, 312].map((theta) => (
+          <Leaf key={theta} x={point(theta).x} y={point(theta).y - 1} angle={tangent(theta) + 38} fill={colors.ok} />
+        ))}
 
         {/* ------------------------------------------------ brass dish */}
         <Ellipse cx={130} cy={299} rx={48} ry={11} fill="url(#athar-brass)" />
-        <Ellipse cx={130} cy={295} rx={48} ry={9} fill="#c79a6f" />
-        <Ellipse cx={130} cy={295} rx={35} ry={5.4} fill={BRASS_DARK} opacity={0.28} />
+        <Ellipse cx={130} cy={295} rx={48} ry={9} fill="#c79a6f" stroke={colors.gold} strokeWidth={1.4} />
+        <Ellipse cx={130} cy={295} rx={35} ry={5.4} fill={colors.gold} opacity={0.35} />
         <G opacity={0.55}>
           {[103, 116.5, 130, 143.5, 157].map((x) => (
             <Path key={x} d={`M ${x} 292 l 3 3 l -3 3 l -3 -3 Z`} fill={CREAM} />
@@ -400,16 +383,16 @@ export function CandleArt({ lit }: { lit: boolean }) {
         <Path
           d="M 116 289 L 117 205 Q 118 196 130 196 Q 142 196 143 205 L 144 289 Z"
           fill="url(#athar-wax)"
-          stroke={colors.line}
+          stroke={colors.gold}
           strokeWidth={1}
         />
-        <Ellipse cx={130} cy={196} rx={13} ry={3.6} fill={CREAM} stroke={colors.line} strokeWidth={0.8} />
+        <Ellipse cx={130} cy={196} rx={13} ry={3.6} fill={CREAM} stroke={colors.gold} strokeWidth={0.9} />
         <Ellipse cx={130} cy={197} rx={8} ry={2.1} fill="#e9e0cf" />
         {lit ? <Ellipse cx={130} cy={198} rx={12} ry={3} fill={OCHRE} opacity={0.35} /> : null}
         <Path d="M 124 208 L 124 285" stroke={CREAM} strokeWidth={2} opacity={0.85} />
         <Path d="M 139 210 L 139 283" stroke={colors.line} strokeWidth={1.4} opacity={0.5} />
-        <Path d="M 119 205 C 117 215 118 223 121 227 C 123 221 122 213 123 205 Z" fill={CREAM} stroke={colors.line} strokeWidth={0.7} />
-        <Path d="M 141 204 C 143 212 143 218 140 222 C 138 216 139 209 137 204 Z" fill={CREAM} stroke={colors.line} strokeWidth={0.7} />
+        <Path d="M 119 205 C 117 215 118 223 121 227 C 123 221 122 213 123 205 Z" fill={CREAM} stroke={colors.gold} strokeWidth={0.7} />
+        <Path d="M 141 204 C 143 212 143 218 140 222 C 138 216 139 209 137 204 Z" fill={CREAM} stroke={colors.gold} strokeWidth={0.7} />
         <Path d="M 130 196 L 130 183" stroke={colors.ink2} strokeWidth={2.2} strokeLinecap="round" />
         <Path d="M 84 299 Q 130 313 176 299" fill="none" stroke={BRASS_DARK} strokeWidth={1.6} opacity={0.5} />
         {lit ? <Ellipse cx={130} cy={294} rx={26} ry={4} fill={LIGHT} opacity={0.28} /> : null}
@@ -427,27 +410,24 @@ export function CandleArt({ lit }: { lit: boolean }) {
         )}
 
         {/* ----------------------------------------- wreath, front half */}
-        <Path d={FRONT_ARC} fill="none" stroke={OLIVE_SOFT} strokeWidth={1.2} />
-        {[10, 40, 70, 110, 140, 170].map((theta) => (
-          <Leaf
+        <Path d={FRONT_ARC} fill="none" stroke={colors.gold} strokeWidth={1.4} />
+        {[0, 20, 45, 65, 85, 95, 115, 135, 160, 180].map((theta) => (
+          <Jasmine
             key={theta}
             x={point(theta).x}
             y={point(theta).y}
-            angle={tangent(theta) - 38}
-            size={theta === 70 || theta === 110 ? 0.9 : 0.75}
-            fill={theta % 80 === 30 ? OLIVE_SOFT : OLIVE}
+            scale={
+              theta <= 20 || theta >= 160 ? 0.5 : theta === 85 || theta === 95 ? 0.6 : 0.55
+            }
           />
         ))}
-        <Jasmine x={point(25).x} y={point(25).y} scale={0.7} />
-        <Jasmine x={point(90).x} y={point(90).y} scale={0.95} />
-        <Jasmine x={point(155).x} y={point(155).y} scale={0.7} />
+        {[12, 55, 105, 150].map((theta) => (
+          <Leaf key={theta} x={point(theta).x} y={point(theta).y} angle={tangent(theta) - 38} fill={colors.ok} />
+        ))}
         <Bud x={point(58).x} y={point(58).y} angle={20} />
         <Bud x={point(122).x} y={point(122).y} angle={-20} />
 
-        {/* a few olives tucked into the wreath */}
-        <Ellipse cx={point(48).x} cy={point(48).y - 4} rx={4} ry={3.2} fill={OLIVE_DARK} />
-        <Ellipse cx={point(132).x} cy={point(132).y - 4} rx={3.6} ry={2.9} fill={OLIVE_DARK} />
-        <Ellipse cx={point(310).x} cy={point(310).y + 4} rx={3.4} ry={2.8} fill={OLIVE_DARK} />
+        {/* the crown is all jasmine: no olives, no leaves */}
       </Svg>
 
       {/* ------------------------------------------------------- the fire */}

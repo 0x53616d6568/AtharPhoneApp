@@ -5,7 +5,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Image, Share, StyleSheet, View } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import {
   Button,
@@ -18,6 +18,7 @@ import {
   Text,
 } from '../components/ui';
 import { CandleArt } from '../components/candle/CandleArt';
+import { VigilGlow } from '../components/candle/VigilGlow';
 import { InfoNote } from '../components/rows';
 import { colors, radius, spacing } from '../lib/design-tokens';
 import { api } from '../lib/api';
@@ -27,7 +28,6 @@ import { useLocale } from '../lib/locale';
 import { translate } from '../lib/translate';
 import { storage } from '../lib/storage';
 import { useAppNavigation, type TabParamList } from '../navigation/types';
-import candlesImage from '../assets/demo/candles.jpg';
 
 type LocalCandle = {
   id: string;
@@ -89,17 +89,7 @@ export default function CandleScreen() {
   return (
     <Screen
       header={<PageHeader title="شمعة ذكرى" eyebrow="لحظة وفاء" />}
-      background={
-        <View style={styles.backdrop} pointerEvents="none">
-          <Image
-            source={candlesImage}
-            style={styles.backdropImage}
-            resizeMode="cover"
-            accessible={false}
-            accessibilityIgnoresInvertColors
-          />
-        </View>
-      }
+      background={<VigilGlow />}
       refreshing={stats.refreshing}
       onRefresh={stats.reload}
     >
@@ -203,8 +193,6 @@ export default function CandleScreen() {
 const overImage = { fontWeight: '600' } as const;
 
 const styles = StyleSheet.create({
-  backdrop: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
-  backdropImage: { width: '100%', height: '100%', opacity: 0.62 },
   lede: { ...overImage, marginBottom: spacing.lg },
 
   vigil: {

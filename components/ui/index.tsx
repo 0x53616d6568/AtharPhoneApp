@@ -38,7 +38,7 @@ import {
 import { commonT } from '../../lib/strings';
 import { useLocale } from '../../lib/locale';
 import { useA11y } from '../../lib/a11y';
-import { resolveFont } from '../../lib/fonts';
+import { FONTS, resolveFont } from '../../lib/fonts';
 import { translate } from '../../lib/translate';
 import type { ApiError } from '../../lib/api';
 
@@ -65,7 +65,11 @@ export function Text({ children, variant = 'body', style, ...rest }: TextProps) 
   // A style that names its own family (the hand epigraph, a wordmark) wins.
   const flat = StyleSheet.flatten([base, style]);
   const isDisplay =
-    variant === 'display' || variant === 'h1' || variant === 'h2' || variant === 'h3';
+    variant === 'display' ||
+    variant === 'h1' ||
+    variant === 'h2' ||
+    variant === 'h3' ||
+    variant === 'title';
   const family = isMono
     ? undefined
     : flat?.fontFamily ?? resolveFont(isDisplay, flat?.fontWeight);
@@ -404,7 +408,7 @@ const BUTTON_TONES: Record<
 > = {
   primary: {
     container: { backgroundColor: colors.flame, borderColor: colors.flame },
-    text: { color: colors.panel },
+    text: { color: colors.onFlame },
   },
   outline: {
     container: { backgroundColor: 'transparent', borderColor: colors.flame },
@@ -763,9 +767,10 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   headerTitle: {
-    fontSize: fontSize.h3,
-    lineHeight: 34,
+    fontSize: fontSize.h2,
+    lineHeight: 40,
     fontWeight: '700',
+    fontFamily: FONTS.display,
     color: colors.ink,
     textAlign: 'right',
     letterSpacing: 0,
@@ -838,7 +843,7 @@ const styles = StyleSheet.create({
   },
   chipActive: { backgroundColor: colors.flame, borderColor: colors.flame },
   chipLabel: { fontSize: fontSize.md, fontWeight: '600', color: colors.ink2, textAlign: 'center' },
-  chipLabelActive: { color: colors.panel },
+  chipLabelActive: { color: colors.onFlame },
 
   sectionTitleRow: {
     flexDirection: 'row',

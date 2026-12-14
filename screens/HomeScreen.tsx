@@ -9,6 +9,9 @@ import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card, ErrorState, Field, Icon, LoadingState, StaleBanner, Text } from '../components/ui';
 import { ArchMark } from '../components/identity/ArchMark';
+import { ArchiveBanner } from '../components/identity/ArchiveBanner';
+import { MosaicMark } from '../components/identity/MosaicMark';
+import { TunisianFlag } from '../components/identity/TunisianFlag';
 import { colors, layout, radius, spacing } from '../lib/design-tokens';
 import { api } from '../lib/api';
 import { useResource } from '../hooks/useResource';
@@ -18,14 +21,13 @@ import { formatDate, formatNumber, revolutionDay } from '../lib/format';
 import { localized } from '../lib/i18n';
 import { useLocale } from '../lib/locale';
 import { translate } from '../lib/translate';
-import flagWallImage from '../assets/demo/flag-wall.jpg';
 import flagCrowdImage from '../assets/demo/flag-crowd.jpg';
 import { useAppNavigation } from '../navigation/types';
 import type { TabParamList } from '../navigation/types';
 
 const ENTRIES: Array<{
   tab?: keyof TabParamList;
-  screen?: 'Testify';
+  screen?: 'Testify' | 'FamilyGate';
   title: string;
   body: string;
   icon: string;
@@ -53,6 +55,12 @@ const ENTRIES: Array<{
     title: 'شارك شهادة',
     body: 'للعائلات: نصّ أو صورة، بموافقة صريحة ومراجعة قبل النشر.',
     icon: 'testimony',
+  },
+  {
+    screen: 'FamilyGate',
+    title: 'مساحة العائلات',
+    body: 'مساحة خاصة للعائلات الموثّقة. الدخول بعضوية موثّقة فقط.',
+    icon: 'lock',
   },
 ];
 
@@ -131,54 +139,75 @@ export default function HomeScreen() {
       }
     >
       {/* ------------------------------------------------------- masthead */}
-      <View style={[styles.masthead, { paddingTop: insets.top + spacing.xl }]}>
-        <Image
-          source={flagWallImage}
-          style={styles.mastheadImage}
-          resizeMode="cover"
-          pointerEvents="none"
-          accessible={false}
-          accessibilityIgnoresInvertColors
-        />
-        <View style={styles.brandRow}>
-          <ArchMark size={44} />
-          <Text style={[styles.wordmark, locale !== 'ar' && styles.wordmarkLatin]}>
-            {locale === 'ar' ? app('name') : 'ATHAR'}
+      <View style={[styles.masthead, { paddingTop: insets.top + spacing.lg }]}>
+        <ArchiveBanner />
+        <View style={styles.mastheadContent}>
+          <View style={styles.brandRow}>
+            <ArchMark size={40} />
+            <Text style={[styles.wordmark, locale !== 'ar' && styles.wordmarkLatin]}>
+              {locale === 'ar' ? app('name') : 'ATHAR'}
+            </Text>
+            <View style={styles.brandRule} />
+            <TunisianFlag width={64} />
+          </View>
+
+          <Text style={styles.heroTitle} accessibilityRole="header">
+            {app('tagline')}
           </Text>
-        </View>
-        <Text style={styles.heroTitle} accessibilityRole="header">{app('tagline')}</Text>
-        <Text style={styles.heroBody}>
-          ذاكرة رقمية وطنية لشهداء الثورة: ملفّات موثّقة، شهادات العائلات، خريطة ونصب
-          تذكارية.
-        </Text>
-        <View style={styles.demoNote}>
-          <Text style={styles.demoText}>بيانات وهميّة لأغراض العرض</Text>
-        </View>
 
-        <View style={styles.datesRow}>
-          <Text variant="caption" style={styles.datesText}>
-            29 يوماً · 17 ديسمبر 2010 — 14 جانفي 2011
+          <View style={styles.ornament}>
+            <View style={styles.ornamentRule} />
+            <MosaicMark size={18} />
+            <View style={styles.ornamentRule} />
+          </View>
+
+          <Text style={styles.heroBody}>
+            ذاكرة رقمية وطنية لشهداء الثورة: ملفّات موثّقة، شهادات العائلات، خريطة ونصب
+            تذكارية.
           </Text>
-        </View>
 
-        {/* one obvious action, before anything else */}
-        <View style={styles.searchBlock}>
-          <Field
-            value={query}
-            onChangeText={setQuery}
-            placeholder="اسم الشهيد، الجهة، المكان…"
-            returnKeyType="search"
-            autoCorrect={false}
-            accessibilityLabel="البحث في سجل الشهداء"
-            onSubmitEditing={search}
-            style={styles.searchInput}
-          />
-          <Button label="ابحث في سجل الشهداء" icon="search" fullWidth onPress={search} />
-        </View>
+          <Text style={styles.datesText}>29 يوماً · 17 ديسمبر 2010 — 14 جانفي 2011</Text>
 
-        <View style={styles.secondaryRow}>
-          <Button label="الخريطة" variant="ghost" onPress={() => goTab('Map')} style={styles.secondaryButton} />
-          <Button label="رحلة الذاكرة" variant="ghost" onPress={() => navigation.navigate('Timeline')} style={styles.secondaryButton} />
+          {/* one obvious action, before anything else */}
+          <View style={styles.searchBlock}>
+            <Field
+              value={query}
+              onChangeText={setQuery}
+              placeholder="اسم الشهيد، الجهة، المكان…"
+              returnKeyType="search"
+              autoCorrect={false}
+              accessibilityLabel="البحث في سجل الشهداء"
+              onSubmitEditing={search}
+              style={styles.searchInput}
+            />
+            <Button label="ابحث في سجل الشهداء" icon="search" fullWidth onPress={search} />
+          </View>
+
+          <View style={styles.quickLinks}>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel="الخريطة"
+              onPress={() => goTab('Map')}
+              hitSlop={8}
+              style={styles.quickLink}
+            >
+              <Text style={styles.quickLinkText}>الخريطة</Text>
+            </Pressable>
+            <Text style={styles.quickDot} aria-hidden>·</Text>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel="رحلة الذاكرة"
+              onPress={() => navigation.navigate('Timeline')}
+              hitSlop={8}
+              style={styles.quickLink}
+            >
+              <Text style={styles.quickLinkText}>رحلة الذاكرة</Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.demoNote}>
+            <Text style={styles.demoText}>بيانات وهميّة لأغراض العرض</Text>
+          </View>
         </View>
       </View>
 
@@ -275,6 +304,7 @@ export default function HomeScreen() {
             accessible={false}
             accessibilityIgnoresInvertColors
           />
+          <View style={styles.quoteScrim} pointerEvents="none" />
           <Text style={styles.quoteLine}>إذا الشعبُ يومًا أرادَ الحياةَ</Text>
           <Text style={[styles.quoteLine, styles.quoteAccent]}>فلا بدّ أن يستجيبَ القدرْ</Text>
           <Text style={styles.quoteLine}>ولا بدّ لليلِ أن ينجلي</Text>
@@ -364,31 +394,21 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
   },
-  mastheadImage: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    width: '100%',
-    height: '100%',
-    opacity: 0.8,
-  },
-  datesRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  datesText: { flexShrink: 1 },
+  mastheadContent: { width: '100%', maxWidth: layout.maxWidth, alignSelf: 'center' },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
   },
+  brandRule: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.line,
+    marginTop: spacing.xs,
+  },
   wordmark: {
-    fontSize: 44,
-    lineHeight: 64,
+    fontSize: 38,
+    lineHeight: 52,
     fontWeight: '700',
     fontFamily: FONTS.wordmark,
     color: colors.ink,
@@ -396,42 +416,70 @@ const styles = StyleSheet.create({
   },
   wordmarkLatin: {
     fontFamily: FONTS.cinzel,
-    fontSize: 28,
-    lineHeight: 52,
+    fontSize: 24,
+    lineHeight: 44,
     letterSpacing: 6,
   },
   heroTitle: {
-    marginTop: spacing.sm,
-    fontSize: 30,
-    lineHeight: 47,
+    marginTop: spacing.lg,
+    fontSize: 32,
+    lineHeight: 52,
     fontWeight: '700',
+    fontFamily: FONTS.display,
     color: colors.ink,
     textAlign: 'right',
   },
+  ornament: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+    alignSelf: 'flex-end',
+    width: 148,
+  },
+  ornamentRule: { flex: 1, height: 1, backgroundColor: colors.gold, opacity: 0.6 },
   heroBody: {
-    marginTop: spacing.sm,
+    marginTop: spacing.md,
     fontSize: 16,
     lineHeight: 29,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.ink2,
     textAlign: 'right',
     maxWidth: 560,
   },
-  demoNote: {
+  datesText: {
     marginTop: spacing.md,
-    alignSelf: 'flex-start',
-    borderStartWidth: 4,
-    borderStartColor: colors.err,
-    backgroundColor: colors.bgErr,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    fontSize: 13,
+    lineHeight: 21,
+    color: colors.mute,
+    textAlign: 'right',
+    letterSpacing: 0.2,
   },
-  demoText: { fontSize: 13, lineHeight: 21, color: colors.err, fontWeight: '600', textAlign: 'right' },
+  demoNote: {
+    marginTop: spacing.lg,
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderWidth: 1,
+    borderColor: colors.err,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
+  },
+  demoText: { fontSize: 12, lineHeight: 18, color: colors.err, fontWeight: '600', textAlign: 'right' },
 
   searchBlock: { marginTop: spacing.xl },
   searchInput: { marginBottom: spacing.sm },
-  secondaryRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
-  secondaryButton: { flex: 1 },
+  quickLinks: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
+  quickLink: { minHeight: 44, justifyContent: 'center' },
+  quickLinkText: { fontSize: 15, fontWeight: '600', color: colors.flame2 },
+  quickDot: { color: colors.mute },
 
   page: { paddingHorizontal: layout.gutter, paddingTop: spacing.xl, maxWidth: layout.maxWidth, width: '100%', alignSelf: 'center' },
 
@@ -447,11 +495,12 @@ const styles = StyleSheet.create({
   totalsGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   total: { width: '50%', paddingVertical: spacing.md, alignItems: 'center' },
   totalValue: {
-    fontSize: 30,
-    lineHeight: 38,
+    fontSize: 32,
+    lineHeight: 44,
     fontWeight: '700',
+    fontFamily: FONTS.display,
     color: colors.ink,
-    letterSpacing: 0,
+    letterSpacing: 0.5,
     textAlign: 'center',
   },
   totalLabel: { textAlign: 'center', marginTop: 2 },
@@ -517,7 +566,16 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: '100%',
     height: '100%',
-    opacity: 0.85,
+    opacity: 0.16,
+  },
+  quoteScrim: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    backgroundColor: colors.panel,
+    opacity: 0.35,
   },
   quoteLine: {
     fontSize: 21,

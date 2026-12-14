@@ -13,10 +13,15 @@
 import type { TextStyle } from 'react-native';
 
 export const lightColors = {
-  // Brand
-  flame: '#59664e',
-  flame2: '#3f4a37',
-  flameDark: '#2e3728',
+  // Brand - the Tunisian flag red (Wikipedia colour scheme: #E70013,
+  // RGB 231-0-19; the alternate citation is #C8102E). flame2 is a deeper
+  // shade of the same red used for text on paper, because #E70013 on paper
+  // is 4.48:1 (below AA for small text); onFlame is the text/icon colour
+  // that sits on the red surface (white gives 4.75:1).
+  flame: '#e70013',
+  flame2: '#a8000f',
+  flameDark: '#7d000b',
+  onFlame: '#ffffff',
   gold: '#b58a61',
   goldInk: '#6f4c2e',
   goldSoft: '#efe2d2',
@@ -49,14 +54,15 @@ export const lightColors = {
 export type Palette = { [K in keyof typeof lightColors]: string };
 
 /**
- * Dark palette: the same paper archive at night. Olive and ember are lifted so
- * they keep their contrast on a warm charcoal ground; red stays reserved for
- * corrections.
+ * Dark palette: the same paper archive at night. The flag red is lifted so it
+ * keeps its contrast on a warm charcoal ground; success stays green and
+ * corrections stay a separate brick red.
  */
 export const darkColors: Palette = {
-  flame: '#95a883',
-  flame2: '#b3c4a1',
-  flameDark: '#6f7d60',
+  flame: '#ef7a7e',
+  flame2: '#f2a0a3',
+  flameDark: '#c2353b',
+  onFlame: '#161812',
   gold: '#c9a077',
   goldInk: '#dcb98c',
   goldSoft: '#3a2f23',

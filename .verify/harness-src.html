@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>athar verify harness</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #faf8f3; overflow: hidden; }
+  #app { display: block; border: 0; width: 390px; height: 100vh; background: #faf8f3; margin: 0; }
+</style>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var lang = q.get('lang') || 'ar';
+    var theme = q.get('theme') || 'light';
+    try {
+      localStorage.setItem('athar:app-locale', JSON.stringify(lang));
+      localStorage.setItem('athar:theme-mode', JSON.stringify(theme));
+    } catch (e) {}
+    var w = q.get('w') || '390';
+    document.write('<style>#app{width:' + w + 'px}</style>');
+  })();
+</script>
+</head>
+<body>
+<iframe id="app" src="/"></iframe>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var scenario = q.get('s') || 'gate';
+
+    function doc() { return document.getElementById('app').contentDocument; }
+    function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+    function leaves(text) {
+      var d = doc();
+      if (!d) return [];
+      return [].slice.call(d.querySelectorAll('*')).filter(function (e) {
+        return e.children.length === 0 && (e.textContent || '').trim() === text;
+      });
+    }
+
+    function buttonFor(el) {
+      var n = el;
+      while (n && n !== doc().body) {
+        if (n.getAttribute && (n.getAttribute('role') === 'button' || n.tagName === 'BUTTON')) return n;
+        n = n.parentElement;
+      }
+      return null;
+    }
+
+    async function waitFor(fn, label, ms) {
+      var end = Date.now() + (ms || 9000);
+      while (Date.now() < end) {
+        try { var v = fn(); if (v) return v; } catch (e) {}
+        await sleep(120);
+      }
+      throw new Error('timeout: ' + label);
+    }
+
+    async function clickText(text) {
+      var el = await waitFor(function () {
+        var all = leaves(text);
+        return all.length ? all[all.length - 1] : null;
+      }, 'text ' + text);
+      (buttonFor(el) || el).click();
+      await sleep(200);
+    }
+
+    async function clickAria(label) {
+      var el = await waitFor(function () {
+        var d = doc();
+        return d ? d.querySelector('[aria-label="' + label + '"]') : null;
+      }, 'aria ' + label);
+      el.click();
+      await sleep(200);
+    }
+
+    async function clickButtonContaining(text) {
+      var el = await waitFor(function () {
+        var d = doc();
+        if (!d) return null;
+        var bs = [].slice.call(d.querySelectorAll('[role="button"], button'));
+        for (var i = bs.length - 1; i >= 0; i--) {
+          if ((bs[i].textContent || '').indexOf(text) !== -1) return bs[i];
+        }
+        return null;
+      }, 'button containing ' + text);
+      el.click();
+      await sleep(200);
+    }
+
+    var DEMO = 'محاكاة الحالة: ';
+    var LANG = new URLSearchParams(location.search).get('lang') || 'ar';
+    var LABELS = {};
+
+    /** Arabic source text -> the label the app currently renders for LANG. */
+    function tr(text) {
+      if (LANG === 'ar') return text;
+      var entry = LABELS[text];
+      return (entry && entry[LANG]) || text;
+    }
+    var P = {};
+    P.gate = [['more'], ['family']];
+    P.approved = P.gate.concat([['demo', 'موثّق']]);
+    P.space = P.approved.concat([['click', 'الدخول إلى المساحة']]);
+    P.messages = P.space.concat([['click', 'الرسائل']]);
+    P.myspace = P.space.concat([['click', 'مساحتي']]);
+
+    var SCENARIOS = {
+      gate: P.gate,
+      access: P.gate.concat([['demo', 'لم يبدأ'], ['click', 'طلب الانضمام']]),
+      pending: P.gate.concat([['demo', 'قيد المراجعة'], ['click', 'متابعة الطلب']]),
+      space: P.space,
+      groups: P.space.concat([['click', 'المجموعات']]),
+      messages: P.messages,
+      myspace: P.myspace,
+      composer: P.space.concat([['click', 'شارك ذكرى']]),
+      story: P.space.concat([['story']]),
+      chat: P.messages.concat([['firstConversation']]),
+      requests: P.messages.concat([['requests']]),
+      newconv: P.messages.concat([['click', 'بدء محادثة']]),
+      report: P.space.concat([['story'], ['click', 'الإبلاغ عن المشاركة']]),
+      settings: P.myspace.concat([['click', 'الخصوصية والإشعارات']]),
+      blocked: P.myspace.concat([['click', 'الخصوصية والإشعارات'], ['click', 'الأعضاء المحظورون']]),
+      guidelines: P.gate.concat([['click', 'قراءة القواعد والخصوصية']]),
+      groupDetail: P.space.concat([['click', 'المجموعات'], ['group']])
+    };
+
+    async function run() {
+      try {
+        try {
+          LABELS = await (await fetch('/__labels.json')).json();
+        } catch (e) {
+          LABELS = {};
+        }
+        await waitFor(function () {
+          var d = doc();
+          return d && d.getElementById('root') && d.getElementById('root').innerText.length > 40;
+        }, 'app boot', 20000);
+
+        var steps = SCENARIOS[scenario] || SCENARIOS.gate;
+        for (var i = 0; i < steps.length; i++) {
+          var s = steps[i];
+          if (s[0] === 'more') { await clickText(tr('المزيد')); }
+          else if (s[0] === 'family') { await clickText(tr('مساحة العائلات')); }
+          else if (s[0] === 'demo') { await clickAria(DEMO + s[1]); }
+          else if (s[0] === 'click') { await clickText(tr(s[1])); }
+          else if (s[0] === 'story') { await clickButtonContaining(tr('تعليق')); }
+          else if (s[0] === 'group') {
+            await clickButtonContaining(LANG === 'ar' ? 'عضواً' : LANG === 'fr' ? 'membres' : 'members');
+          }
+          else if (s[0] === 'requests') {
+            await clickButtonContaining(tr('كل الطلبات ({n})').replace(/\s*\(\{n\}\)\s*/, ''));
+          }
+          else if (s[0] === 'firstConversation') { await clickButtonContaining('نلتقي يوم الأحد'); }
+          await sleep(450);
+        }
+        await sleep(1000);
+        document.title = 'READY ' + scenario + ' ' + (q.get('w') || '390') + ' ' + (q.get('lang') || 'ar');
+      } catch (e) {
+        document.title = 'ERR ' + scenario + ' :: ' + e.message;
+      }
+    }
+
+    document.getElementById('app').addEventListener('load', function () { void run(); });
+  })();
+</script>
+</body>
+</html>

@@ -7,7 +7,6 @@ node_modules/
 .expo/
 dist/
 web-build/
-expo-env.d.ts
 
 # Native
 .kotlin/
@@ -39,3 +38,14 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# verification artifacts (keep the harness sources, not its output)
+.verify/raw/
+.verify/*.png
+.verify/harness.html
+
+# family microservice (own package, never bundled into the app)
+family-service/node_modules/
+family-service/dist/
+family-service/.env
+family-service/.neon-check.js

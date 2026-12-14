@@ -104,7 +104,7 @@
     P.gate = [['more'], ['family']];
     P.approved = P.gate.concat([['demo', 'موثّق']]);
     P.space = P.approved.concat([['click', 'الدخول إلى المساحة']]);
-    P.messages = P.space.concat([['click', 'الرسائل']]);
+    P.messages = P.space; // chats are the home view now
     P.myspace = P.space.concat([['click', 'مساحتي']]);
 
     var SCENARIOS = {
@@ -119,11 +119,12 @@
       messages: P.messages,
       myspace: P.myspace,
       composer: P.space.concat([['click', 'شارك ذكرى']]),
-      story: P.space.concat([['story']]),
+      community: P.space.concat([['click', 'مجتمع العائلات']]),
+      story: P.space.concat([['click', 'مجتمع العائلات'], ['story']]),
       chat: P.messages.concat([['firstConversation']]),
       requests: P.messages.concat([['requests']]),
-      newconv: P.messages.concat([['click', 'بدء محادثة']]),
-      report: P.space.concat([['story'], ['click', 'الإبلاغ عن المشاركة']]),
+      newconv: P.messages.concat([['click', 'رسالة جديدة']]),
+      report: P.space.concat([['click', 'مجتمع العائلات'], ['story'], ['click', 'الإبلاغ عن المشاركة']]),
       settings: P.myspace.concat([['click', 'الخصوصية والإشعارات']]),
       blocked: P.myspace.concat([['click', 'الخصوصية والإشعارات'], ['click', 'الأعضاء المحظورون']]),
       guidelines: P.gate.concat([['click', 'قراءة القواعد والخصوصية']]),

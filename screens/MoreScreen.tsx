@@ -9,7 +9,6 @@ import { Card, Divider, Icon, PageHeader, Screen, Text } from '../components/ui'
 import { ArchMark } from '../components/identity/ArchMark';
 import { DemoNote } from '../components/rows';
 import { colors, radius, spacing } from '../lib/design-tokens';
-import { API_BASE } from '../lib/api';
 import { storage } from '../lib/storage';
 import { appT } from '../lib/strings';
 import { FONTS } from '../lib/fonts';
@@ -26,17 +25,6 @@ type Row = {
 };
 
 const SECTIONS: Array<{ title: string; rows: Row[] }> = [
-  {
-    title: 'مساحة خاصة',
-    rows: [
-      {
-        label: 'مساحة العائلات',
-        hint: 'للأعضاء الموثّقين — لا تظهر للزوار',
-        icon: 'lock',
-        screen: 'FamilyGate',
-      },
-    ],
-  },
   {
     title: 'اللغة وإمكانية الوصول',
     rows: [
@@ -231,9 +219,6 @@ export default function MoreScreen() {
         </Text>
         <Text variant="caption" style={styles.aboutLine}>
           {translate('الإصدار {version}', locale, { version })}
-        </Text>
-        <Text variant="caption" style={styles.aboutLine} numberOfLines={2} ellipsizeMode="middle" selectable>
-          {API_BASE}
         </Text>
         <Text variant="caption" style={styles.aboutLine}>
           {app('owner')}

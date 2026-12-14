@@ -35,19 +35,16 @@ import { ArchMark } from '../../components/identity/ArchMark';
 
 const FACTS = [
   {
-    number: '01',
     icon: 'lock',
     title: 'لا يراها الزوار',
     body: 'لا تظهر في البحث ولا في الصفحة العامة. لا نعرض أسماء الأعضاء ولا أعدادهم.',
   },
   {
-    number: '02',
     icon: 'shield',
     title: 'لا تُنشر تلقائياً',
     body: 'ما تكتبه هنا يبقى في المساحة الخاصة. نقله إلى السجل العام يحتاج موافقة منفصلة ومراجعة.',
   },
   {
-    number: '03',
     icon: 'users',
     title: 'التحقّق قبل الدخول',
     body: 'الدخول لمن تتحقّق المؤسسة من صلته بالشهيد. إنشاء حساب لا يكفي.',
@@ -63,7 +60,7 @@ export default function FamilyGateScreen() {
 
   const status = snapshot?.access.status ?? 'not_authenticated';
 
-  const enter = () => navigation.navigate('FamilySpace', { tab: 'community' });
+  const enter = () => navigation.navigate('FamilySpace', { tab: 'messages' });
 
   const handleSignIn = async () => {
     setBusy(true);
@@ -186,16 +183,13 @@ export default function FamilyGateScreen() {
       </SectionLabel>
       <View style={styles.facts}>
         {FACTS.map((fact) => (
-          <Card key={fact.number} style={styles.factCard}>
+          <Card key={fact.title} style={styles.factCard}>
             <View style={styles.factHead}>
               <View style={styles.factIcon}>
                 <Icon name={fact.icon} size={18} color={colors.flame2} />
               </View>
               <View style={styles.factHeadText}>
                 <Text variant="title">{fact.title}</Text>
-                <Text variant="caption" style={styles.factNumber}>
-                  {fact.number}
-                </Text>
               </View>
             </View>
             <Text variant="body">{fact.body}</Text>

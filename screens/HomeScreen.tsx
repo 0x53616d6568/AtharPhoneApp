@@ -27,7 +27,7 @@ import type { TabParamList } from '../navigation/types';
 
 const ENTRIES: Array<{
   tab?: keyof TabParamList;
-  screen?: 'Testify' | 'FamilyGate';
+  screen?: 'Testify';
   title: string;
   body: string;
   icon: string;
@@ -55,12 +55,6 @@ const ENTRIES: Array<{
     title: 'شارك شهادة',
     body: 'للعائلات: نصّ أو صورة، بموافقة صريحة ومراجعة قبل النشر.',
     icon: 'testimony',
-  },
-  {
-    screen: 'FamilyGate',
-    title: 'مساحة العائلات',
-    body: 'مساحة خاصة للعائلات الموثّقة. الدخول بعضوية موثّقة فقط.',
-    icon: 'lock',
   },
 ];
 
@@ -183,27 +177,6 @@ export default function HomeScreen() {
             <Button label="ابحث في سجل الشهداء" icon="search" fullWidth onPress={search} />
           </View>
 
-          <View style={styles.quickLinks}>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel="الخريطة"
-              onPress={() => goTab('Map')}
-              hitSlop={8}
-              style={styles.quickLink}
-            >
-              <Text style={styles.quickLinkText}>الخريطة</Text>
-            </Pressable>
-            <Text style={styles.quickDot} aria-hidden>·</Text>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel="رحلة الذاكرة"
-              onPress={() => navigation.navigate('Timeline')}
-              hitSlop={8}
-              style={styles.quickLink}
-            >
-              <Text style={styles.quickLinkText}>رحلة الذاكرة</Text>
-            </Pressable>
-          </View>
 
           <View style={styles.demoNote}>
             <Text style={styles.demoText}>بيانات وهميّة لأغراض العرض</Text>
@@ -212,6 +185,28 @@ export default function HomeScreen() {
       </View>
 
       <View style={styles.page}>
+        {/* -------------------------------------- family space, promoted */}
+        <Card
+          onPress={() => navigation.navigate('FamilyGate')}
+          accessibilityLabel="مساحة العائلات"
+          style={styles.familyBanner}
+        >
+          <View style={styles.familyBannerRow}>
+            <View style={styles.familyBannerIcon}>
+              <Icon name="lock" size={24} color={colors.onFlame} />
+            </View>
+            <View style={styles.familyBannerText}>
+              <Text variant="title" style={styles.familyBannerTitle}>
+                مساحة العائلات
+              </Text>
+              <Text variant="bodySm">
+                للأعضاء الموثّقين فقط — رسائلك ومجموعاتك وذكرياتك بين أهلك
+              </Text>
+            </View>
+            <Icon name="forward" size={22} color={colors.mute} />
+          </View>
+        </Card>
+
         {/* -------------------------------------------------------- totals */}
         <View style={styles.totalsCard}>
           <Text variant="label" style={styles.totalsLabel}>
@@ -235,6 +230,7 @@ export default function HomeScreen() {
         </View>
 
         {stats.fromCache ? <StaleBanner /> : null}
+
 
         {/* -------------------------------------------------------- entries */}
         <View style={styles.entriesGrid}>
@@ -262,9 +258,6 @@ export default function HomeScreen() {
         {memoryImages.length > 0 ? (
           <View style={styles.memorySection}>
             <Text variant="h3">من الذاكرة المصوّرة</Text>
-            <Text variant="bodySm" style={styles.memoryHint}>
-              صور توضيحية من النصب التذكارية التجريبية.
-            </Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -506,6 +499,18 @@ const styles = StyleSheet.create({
   totalLabel: { textAlign: 'center', marginTop: 2 },
   totalsNote: { textAlign: 'right', marginTop: spacing.sm, lineHeight: 19 },
 
+  familyBanner: { marginBottom: spacing.md },
+  familyBannerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  familyBannerIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.flame,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  familyBannerText: { flex: 1, gap: 2 },
+  familyBannerTitle: { fontSize: 20, lineHeight: 28 },
   entriesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',

@@ -148,6 +148,7 @@ const ICONS: Record<string, React.ComponentProps<typeof Ionicons>['name']> = {
   fit: 'expand-outline',
   lock: 'lock-closed-outline',
   message: 'chatbubble-ellipses-outline',
+  compose: 'create-outline',
   send: 'send-outline',
   dots: 'ellipsis-horizontal',
   flag: 'flag-outline',

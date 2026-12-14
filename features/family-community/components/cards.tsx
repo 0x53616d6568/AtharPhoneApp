@@ -200,7 +200,7 @@ export function ConversationRow({
     >
       <Monogram
         name={conversation.title}
-        size={46}
+        size={54}
         tone={conversation.kind === 'group' ? 'soft' : 'olive'}
       />
       <View style={styles.conversationText}>
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: radius.lg,
     padding: spacing.md,
-    minHeight: 78,
+    minHeight: 84,
     marginBottom: spacing.sm,
   },
   conversationText: { flex: 1, gap: 2 },
@@ -493,14 +493,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
-  conversationTitle: { flex: 1, fontSize: 15 },
+  conversationTitle: { flex: 1, fontSize: 18, lineHeight: 26 },
   conversationWhen: { flexShrink: 0 },
   conversationBottom: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
   },
-  preview: { flex: 1, color: colors.mute },
+  preview: { flex: 1, color: colors.mute, fontSize: 15, lineHeight: 23 },
   unread: {
     minWidth: 22,
     height: 22,

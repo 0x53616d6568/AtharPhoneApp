@@ -205,16 +205,10 @@ export default function FamilyAccessScreen() {
             help={`${note.length}/600`}
           />
 
-          <Card style={styles.privacyCard}>
-            <Text variant="title">ما نطلبه وما لا نطلبه</Text>
-            <KeyValue label="مطلوب" value="صلة القرابة، وإقرارك." />
-            <KeyValue label="اختياري" value="توضيح قصير." />
-            <KeyValue label="لا نطلبه هنا" value="صورة بطاقة هوية، عنوان، رقم هاتف، أو وثائق." />
-            <Text variant="bodySm" style={styles.privacyNote}>
-              تحدّد المؤسسة طريقة التحقّق وما يُحفظ، وتتواصل معك عند الحاجة. لا تُرسل
-              وثائق عبر هذه الواجهة.
-            </Text>
-          </Card>
+          <Text variant="bodySm" style={styles.privacyNote}>
+            مطلوب فقط: صلة القرابة وإقرارك. التوضيح اختياري. لا نطلب هنا صورة بطاقة
+            أو عنواناً أو رقم هاتف أو وثائق، ولا تُرسل وثائق عبر هذه الواجهة.
+          </Text>
 
           <Card style={styles.consentCard}>
             <ToggleRow
@@ -307,7 +301,7 @@ export default function FamilyAccessScreen() {
           <Button
             label="الدخول إلى المساحة"
             fullWidth
-            onPress={() => navigation.navigate('FamilySpace', { tab: 'community' })}
+            onPress={() => navigation.navigate('FamilySpace', { tab: 'messages' })}
           />
         </ArchPanel>
       ) : null}

@@ -276,7 +276,7 @@ export default function FamilyAccessScreen() {
               <View key={String(stepTitle)} style={styles.step}>
                 <View style={styles.stepRail}>
                   <View style={[styles.stepDot, done && styles.stepDotDone]}>
-                    {done ? <Icon name="check" size={12} color={colors.night} /> : null}
+                    {done ? <Icon name="check" size={12} color={colors.onFlame} /> : null}
                   </View>
                   {index < list.length - 1 ? <View style={styles.stepLine} /> : null}
                 </View>

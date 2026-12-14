@@ -60,7 +60,12 @@ export function UserText({
   const { rtl } = useLocale();
   const { scale, settings } = useA11y();
   const base = typography[variant];
-  const isDisplay = variant === 'display' || variant === 'h1' || variant === 'h2' || variant === 'h3';
+  const isDisplay =
+    variant === 'display' ||
+    variant === 'h1' ||
+    variant === 'h2' ||
+    variant === 'h3' ||
+    variant === 'title';
   return (
     <RNText
       maxFontSizeMultiplier={2}
@@ -89,7 +94,7 @@ export function UserText({
 /* ----------------------------------------------------------------- seal */
 
 export function PrivateSeal({ light = true }: { light?: boolean }) {
-  const tint = light ? colors.night : colors.flame2;
+  const tint = light ? colors.onFlame : colors.flame2;
   return (
     <View
       style={[styles.seal, { borderColor: tint }]}
@@ -121,7 +126,7 @@ export function PrivateHeader({
   return (
     <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.headerArch} pointerEvents="none">
-        <ArchMark size={104} color={colors.night} flameColor={colors.gold} />
+        <ArchMark size={104} color={colors.onFlame} flameColor={colors.gold} />
       </View>
       <View style={styles.headerRow}>
         {onBack ? (
@@ -132,7 +137,7 @@ export function PrivateHeader({
             hitSlop={12}
             style={({ pressed }) => [styles.headerBack, pressed && styles.pressed]}
           >
-            <Icon name="back" size={18} color={colors.night} />
+            <Icon name="back" size={18} color={colors.onFlame} />
             <Text style={styles.headerBackLabel}>رجوع</Text>
           </Pressable>
         ) : (
@@ -142,7 +147,7 @@ export function PrivateHeader({
       </View>
       <View style={styles.headerText}>
         <View style={styles.headerEyebrowRow}>
-          <Icon name="lock" size={12} color={colors.night2} />
+          <Icon name="lock" size={12} color={colors.onFlame} />
           <Text style={styles.headerEyebrow}>{eyebrow}</Text>
         </View>
         <Text style={styles.headerTitle} accessibilityRole="header" numberOfLines={2}>
@@ -269,7 +274,7 @@ export function Monogram({
     >
       <RNText
         style={{
-          color: tone === 'olive' ? colors.night : colors.flame2,
+          color: tone === 'olive' ? colors.onFlame : colors.flame2,
           fontFamily: latin ? FONTS.cinzel : FONTS.display,
           fontSize: Math.round(size * 0.34),
           lineHeight: Math.round(size * 0.46),
@@ -515,7 +520,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
   },
   headerBackSpacer: { minHeight: 48 },
-  headerBackLabel: { fontSize: 17, fontWeight: '700', color: colors.night },
+  headerBackLabel: { fontSize: 17, fontWeight: '700', color: colors.onFlame },
   headerText: { marginTop: spacing.xs },
   headerEyebrowRow: {
     flexDirection: 'row',
@@ -526,7 +531,7 @@ const styles = StyleSheet.create({
   headerEyebrow: {
     fontSize: 12,
     fontWeight: '700',
-    color: colors.night2,
+    color: colors.onFlame,
     textAlign: 'right',
     lineHeight: 17,
   },
@@ -534,13 +539,14 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 44,
     fontWeight: '700',
-    color: colors.night,
+    fontFamily: FONTS.display,
+    color: colors.onFlame,
     textAlign: 'right',
   },
   headerSubtitle: {
     fontSize: 15,
     lineHeight: 23,
-    color: colors.night,
+    color: colors.onFlame,
     opacity: 0.95,
     textAlign: 'right',
     marginTop: 2,
@@ -694,7 +700,7 @@ const styles = StyleSheet.create({
   },
   demoChipActive: { backgroundColor: colors.flame, borderColor: colors.flame },
   demoChipLabel: { color: colors.goldInk, fontWeight: '600' },
-  demoChipLabelActive: { color: colors.night },
+  demoChipLabelActive: { color: colors.onFlame },
 
   guard: { flex: 1, backgroundColor: colors.bg, padding: layout.gutter },
   guardPanel: { marginTop: spacing.xl },

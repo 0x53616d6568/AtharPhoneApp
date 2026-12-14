@@ -83,17 +83,19 @@ export function StoryCard({
         </View>
       </View>
 
-      <View style={styles.audienceRow}>
-        <Icon
-          name={post.audience.type === 'group' ? 'users' : 'shield'}
-          size={12}
-          color={colors.goldInk}
-        />
-        <Text variant="caption" style={styles.audienceText} numberOfLines={2}>
-          {audienceLabel(post.audience, locale)}
-        </Text>
-        {post.mine ? <PostStatus status={post.status} /> : null}
-      </View>
+      {post.audience.type === 'group' || post.mine ? (
+        <View style={styles.audienceRow}>
+          <Icon
+            name={post.audience.type === 'group' ? 'users' : 'shield'}
+            size={12}
+            color={colors.goldInk}
+          />
+          <Text variant="caption" style={styles.audienceText} numberOfLines={2}>
+            {audienceLabel(post.audience, locale)}
+          </Text>
+          {post.mine ? <PostStatus status={post.status} /> : null}
+        </View>
+      ) : null}
 
       {post.title ? (
         <UserText variant="h3" style={styles.storyTitle} numberOfLines={2}>
@@ -508,7 +510,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 5,
   },
-  unreadText: { color: colors.night, fontSize: 11, fontWeight: '700' },
+  unreadText: { color: colors.onFlame, fontSize: 11, fontWeight: '700' },
 
   requestCard: { gap: spacing.sm, marginBottom: spacing.md },
   requestHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

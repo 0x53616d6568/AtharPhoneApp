@@ -8,16 +8,25 @@ Tunisian revolution (17 December 2010 → 14 January 2011).
 - **الواجهة البرمجية / API:** https://athar-demo-chi.vercel.app/api/v1
 - **النسخة التجريبية:** كل الأسماء والسير والشهادات وهميّة (`is_demo: true`).
 
+The repository also contains the private **family community** ("مساحة العائلات") —
+UI-first, running on a clearly-marked demo adapter — and its backend microservice
+in [`family-service/`](family-service/README.md), with the full backend handoff in
+[`docs/backend/`](docs/backend/README.md).
+
 ---
 
 ## 1. What it does
 
+Authentic Tunisian flag (official 2:3, unmodified) in the home masthead, Reem Kufi
+display titles, flag-red brand colour, and code-drawn artwork throughout
+(jasmine candle crown, jasmine garland on catalogue cards).
+
 | الشاشة | Screen | Content |
 | --- | --- | --- |
-| الرئيسية | `HomeScreen` | Masthead + mission, one search action, live totals, four ways in, the Chabbi poem, first days of the revolution |
-| السجل | `RegisterScreen` | Search by name / governorate / date range / place, sorting, pagination |
+| الرئيسية | `HomeScreen` | Flag masthead + mission, one search action, live totals, ways in (incl. مساحة العائلات), the Chabbi poem, first days of the revolution |
+| السجل | `RegisterScreen` | Search by name / governorate / date range / place, sorting, pagination; martyr cards carry a jasmine garland between the data and the entry arrow |
 | الخريطة | `MapScreen` | Clickable Tunisia graphic: real martyr coordinates grouped into counted clusters, expandable name lists, memorial diamonds, per-region list |
-| شمعة | `CandleScreen` | Light a memorial candle (kept on the device) and share the message |
+| شمعة | `CandleScreen` | Light a memorial candle (kept on the device) under a Tunisian arch with a jasmine crown; share the message |
 | المزيد | `MoreScreen` | Every secondary destination + local data controls |
 | ملفّ الشهيد | `MartyrScreen` | Identity, dates, biography (AR/FR), gallery, testimonies, linked memorials, record hash |
 | النصب التذكارية | `MonumentsScreen` | Memorials filtered by governorate |
@@ -31,6 +40,7 @@ Tunisian revolution (17 December 2010 → 14 January 2011).
 | كيف تساهم | `ContributeScreen` | Five ways to help, no money involved |
 | حماية المعطيات | `PrivacyScreen` | Plain-language data protection commitments |
 | الإعدادات | `SettingsScreen` | Language (Arabic/French/English), text size, spacing, link emphasis, reduced motion |
+| مساحة العائلات | `FamilyGateScreen` / `FamilySpaceScreen` | Private, verified-families-only space: the public gate (which reveals nothing) → access states → four tabs (المجتمع، المجموعات، الرسائل، مساحتي), composer, story, group, chat, requests, report, settings, guidelines. Designed for elderly users with little tech experience: large targets (≥48px), plain language, one primary action per view |
 
 ### Honest scope
 
@@ -46,6 +56,12 @@ equivalent, so the app does not pretend otherwise:
   official tracking page.
 - **Ask** sends the query straight to `/martyrs` — answers are real records,
   never generated prose. Compound natural-language questions are linked to the site.
+- **Family space is UI-first / demo.** It runs behind `DEMO_MODE`
+  (`features/family-community/mock.ts`, on-device storage only) and never fakes
+  verified access, sent messages, or uploads. The public gate reveals no member
+  names, posts, groups, counts, or previews, and access is always decided
+  server-side. The production backend is the separate family microservice
+  (see §5); an HTTP client replacing the demo adapter is still to come.
 
 ---
 
@@ -55,15 +71,20 @@ equivalent, so the app does not pretend otherwise:
 - **TypeScript** strict, no path aliases (plain relative imports)
 - **React Navigation 7** — native-stack + bottom-tabs
 - **AsyncStorage 2.2** for cache and drafts
-- **expo-status-bar**, **expo-constants**
+- **expo-status-bar**, **expo-constants**, **expo-linking**, **expo-splash-screen**
 - **@expo/vector-icons** (outlined Ionicons) for every icon
-- **react-native-svg** for the code-drawn map and the vigil illustration
-- **@expo-google-fonts** + **expo-font**: Reem Kufi (display), Readex Pro (text),
-  Aref Ruqaa (hand) — the same families as the web register — plus its wordmark
-  font (Amiri subset) and Cinzel for the Latin wordmark, converted from the web's
-  woff2 files to TTF
+- **react-native-svg** for the code-drawn map, flag, candle vigil and jasmine
+  artwork — no stock imagery, no generated people
+- **@expo-google-fonts** + **expo-font**: Reem Kufi (display — the register's
+  wordmark face), Readex Pro (text), Aref Ruqaa (hand) — the same families as the
+  web register — plus its wordmark font (Amiri subset) and Cinzel for the Latin
+  wordmark, converted from the web's woff2 files to TTF
+- **react-native-web** + **react-dom** for the web build used in verification
 - No maps SDK and no router: the map is a projected SVG of Tunisia, navigation
   is React Navigation.
+- **Family microservice** (`family-service/`): Fastify + Drizzle ORM on
+  PostgreSQL (Neon), its own database (`athar_family`), separate deployment —
+  the public website API is unchanged. See [`docs/backend/microservice-plan.md`](docs/backend/microservice-plan.md).
 
 > Note: `sudo-prompt` is a transitive requirement of `@expo/package-manager`; keep it.
 
@@ -77,20 +98,35 @@ athar-mobile/
 ├── navigation/
 │   ├── RootNavigator.tsx      # Tabs + stack, navigation theme
 │   └── types.ts               # RootStackParamList, TabParamList, useAppNavigation()
-├── screens/                   # One file per screen (16)
+├── screens/                   # One file per screen
+│   ├── family/                # Family space: gate, access, space (4 panels),
+│   │                          # composer, story, group, chat, requests, report…
+│   └── …                      # Home, Register, Map, Candle, Martyr, …
 ├── components/
 │   ├── ui/index.tsx           # Text, Icon, Screen, PageHeader, Card, Button, Field,
 │   │                          # Chip, SectionTitle, Stat, KeyValue, Badge, Divider,
 │   │                          # Loading/Error/Empty states, Offline/Stale banners
-│   └── rows.tsx               # MartyrRow, MonumentRow, DemoNote, InfoNote, BarRow
+│   ├── rows.tsx               # MartyrRow (jasmine garland), MonumentRow,
+│   │                          # DemoNote, InfoNote, BarRow
+│   ├── identity/              # TunisianFlag, JasmineChain, MosaicMark,
+│   │                          # ArchiveBanner, ArchMark (code-drawn SVG identity)
+│   └── candle/                # CandleArt (vigil scene), VigilGlow
+├── features/
+│   └── family-community/      # Family domain: types (client contract), demo
+│                              # adapter, provider, primitives, cards
 ├── hooks/
 │   └── useResource.ts         # loading / refreshing / error / cache / stale semantics
 ├── lib/
 │   ├── api.ts                 # Typed GET client, ApiError (network|timeout|http|parse)
-│   ├── design-tokens.ts       # colours, spacing, radii, type scale, shadows, layout
+│   ├── design-tokens.ts       # colours, spacing, radii, type scale, layout
+│   ├── catalog.ts             # Source-string translation catalog (AR/FR/EN)
 │   ├── format.ts              # Arabic dates, numbers, age, haversine, hashes
 │   ├── storage.ts             # AsyncStorage wrapper + timestamped cache
 │   └── strings.ts             # nav labels, app copy, relation/scope labels
+├── family-service/            # Private family microservice (Fastify + Drizzle)
+├── docs/backend/              # Backend handoff: API, data model, security,
+│                              # frontend contract, microservice plan (D1–D7)
+├── .verify/                   # Headless screenshot harness (Edge) for visual QA
 └── types/
     ├── api.ts                 # Models matching the backend serialisers
     └── env.d.ts               # process.env declaration
@@ -140,17 +176,40 @@ through Windows Firewall on the private network, or use `npx expo start --tunnel
 npx expo start --web
 ```
 
+### Family microservice (Phase 1: access gate)
+
+```powershell
+cd family-service
+Copy-Item .env.example .env   # set DATABASE_URL (Neon), PORT defaults to 4310
+npm install
+npm run db:migrate            # apply Drizzle migrations
+npm run dev                   # or: npm run build && npm start
+npm test                      # vitest suite
+```
+
+A `Dockerfile` and `docker-compose.yml` are included. Endpoints, data model and
+the phased plan (snapshot/content → conversations → reports/admin → hardening)
+are documented in [`docs/backend/`](docs/backend/README.md).
+
 ### Checks
 
 ```powershell
-npx tsc --noEmit                      # type check
-npx expo export --platform android    # production bundle
+npx tsc --noEmit                      # type check (app)
+npx expo export --platform web        # production web bundle
 npx expo install --check              # dependency versions vs SDK 58
+cd family-service; npm run typecheck; npm test
 ```
+
+> Visual QA uses the headless-Edge harness in `.verify/` (`shot.ps1`, scenarios:
+> home, register, candle, gate, space… at 320–1024px, AR/FR/EN, light/dark).
+> `expo export` deletes `dist/`, so re-copy `.verify/harness-src.html` to
+> `dist/__harness.html` and re-run `node .verify\make-labels.js` after each export.
 
 ---
 
 ## 5. API surface used
+
+Public website API (read-only):
 
 | Endpoint | Use |
 | --- | --- |
@@ -165,7 +224,20 @@ npx expo install --check              # dependency versions vs SDK 58
 
 Set a different backend with `EXPO_PUBLIC_API_BASE` (Expo inlines it at build time).
 
-Known API facts the app relies on:
+Family microservice (`family-service/`, Phase 1 implemented):
+
+| Endpoint | Use |
+| --- | --- |
+| `GET /access` | resolve the caller's server-side access state |
+| `POST /access/request` | submit a join request |
+| `POST /access/information` | supply requested missing information |
+
+Access states are server-resolved: `not_authenticated`, `not_started`,
+`pending_review`, `needs_information`, `approved`, `rejected`, `suspended`,
+`revoked`. Full contract: [`docs/backend/api.md`](docs/backend/api.md) and
+[`frontend-contract.md`](docs/backend/frontend-contract.md).
+
+Known public-API facts the app relies on:
 
 - names are `{ar, fr}`; region names and biographies are `{ar, fr, en}`;
 - `/stats` counts memorials as `totals.memorials`;
@@ -178,16 +250,22 @@ Known API facts the app relies on:
 ## 6. Design system
 
 Mirrors the web design system, "The Living Memory Archive"
-(`lib/design-tokens.ts`): paper and charcoal first, olive carries action, red and
-ember are indexing accents, never surfaces. Flat archival corners; no elevation,
-no gradients, no ornamental glyphs.
+(`lib/design-tokens.ts`): paper and charcoal first, the **Tunisian flag red**
+carries action, gold is the archival accent. Flat archival corners; no elevation,
+no gradients, no glassmorphism, no gamified counters.
+
+The flag itself (`components/identity/TunisianFlag.tsx`) is the authentic,
+unmodified national flag — official 2:3 proportions, red field, white disc,
+red crescent and star (`#E70013`).
 
 | Token | Value | Role |
 | --- | --- | --- |
-| Flame | `#59664e` | Primary action (olive) |
-| Flame 2 | `#3f4a37` | Action text / emphasis |
-| Gold | `#b58a61` | Archival accent (ember) |
-| Gold ink | `#6f4c2e` | Accent text on paper |
+| Flame | `#e70013` | Primary action — Tunisian flag red (Wikipedia colour scheme) |
+| Flame 2 | `#a8000f` | Deeper flag red for text on paper (AA; `#E70013` on paper is 4.48:1) |
+| Flame dark | `#7d000b` | Pressed / deepest brand shade |
+| On flame | `#ffffff` | Text/icons on the red surface |
+| Gold | `#b58a61` | Archival accent (ember) — garland vine, centres, candle dish |
+| Gold ink | `#6f4c2e` | Accent text / outlines on paper |
 | Gold soft | `#efe2d2` | Accent surface |
 | Night | `#f2eee4` | Page ground (paper) |
 | Night 2 | `#e9e3d5` | Deep ground |
@@ -196,18 +274,24 @@ no gradients, no ornamental glyphs.
 | Mute | `#5c6357` | Tertiary text |
 | Panel | `#fbf8f1` | Surface |
 | Line | `#d9d2c6` | Hairline |
+| OK | `#3f6b4f` | Success / foliage green |
 | Err | `#a2473e` | Corrections / demonstration notices |
+
+Dark mode lifts the flag red (`#ef7a7e`/`#f2a0a3`) so it stays legible on the
+warm charcoal ground; every surface is token-driven (no raw hex in components).
 
 Arabic-first: right-aligned type, RTL layout on native, Latin script for URLs and
 the French biography (LTR). Body text is 17px with a 30px line height for Arabic
-reading, and touch controls are at least 44–50px. Corners are soft (6–18px), not
-sharp and not pill-shaped. RTL is applied through the root view's direction on
-native and the document's `dir` attribute on web, so switching language flips the
+reading, and touch controls are at least 44–50px (≥48px throughout the family
+space, whose main users are elderly people: plain language, generous spacing,
+one primary action per view, no clutter). Corners are soft (6–18px), not sharp
+and not pill-shaped. RTL is applied through the root view's direction on native
+and the document's `dir` attribute on web, so switching language flips the
 layout without an app restart.
 
-Type uses the web register's families: Reem Kufi for display, Readex Pro for
-text and Aref Ruqaa for the epigraph, loaded from `@expo-google-fonts` through
-`expo-font` (`lib/fonts.ts`).
+Type uses the web register's families: **Reem Kufi** for display and titles
+(the register's own wordmark face), Readex Pro for text and Aref Ruqaa for the
+epigraph, loaded from `@expo-google-fonts` through `expo-font` (`lib/fonts.ts`).
 
 Interface copy is translated to French and English through a source-string
 catalog (`lib/catalog.ts`); API content (names, biographies, regions, events) is
@@ -219,7 +303,10 @@ review and is never machine-translated.
 
 ## 7. Accessibility & resilience
 
-- Every tappable element has `accessibilityRole` + Arabic `accessibilityLabel`.
+- Every tappable element has `accessibilityRole` + Arabic `accessibilityLabel`;
+  catalogue rows announce the whole record (name, date, age, place), not just
+  the name, and decorative artwork (flag, garlands, candle) is hidden from
+  assistive technology.
 - Visible headings use `accessibilityRole="header"`.
 - A persistent settings screen offers text size, comfortable spacing, link
   emphasis and reduced motion; preferences are stored on the device, complement
@@ -228,6 +315,20 @@ review and is never machine-translated.
 - Cached content survives restarts and is usable offline.
 - Images degrade to a labelled fallback instead of an empty box.
 - Chips announce `selected` state; the tab bar announces labels.
+
+---
+
+## 8. Status & next steps
+
+- ✅ Public app: register, map, candle, testimonies, stats — shipped to `main`
+- ✅ Family space UI (demo adapter) + backend handoff docs
+- ✅ Family microservice Phase 1 (access gate, Drizzle schema, Neon database)
+- ⏳ Microservice Phases 2–5 (snapshot/content, conversations, reports/admin,
+  HTTP client replacing the demo adapter, hardening/launch) — see
+  [`docs/backend/microservice-plan.md`](docs/backend/microservice-plan.md)
+  (open decisions D1–D7 recorded there)
+- ⏳ Physical-device, TalkBack/VoiceOver, push-notification and PWA-offline
+  verification
 
 ---
 

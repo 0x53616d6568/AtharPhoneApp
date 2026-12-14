@@ -1,0 +1,377 @@
+/**
+ * Family community schema.
+ *
+ * This database is separate from the public archive: it never stores martyrs,
+ * monuments, testimonies or staff accounts. Private objects use UUIDs (not
+ * serial ids) because they are shared with many members and must not leak
+ * volume or invite enumeration.
+ */
+
+import {
+  boolean,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+/* ------------------------------------------------------------------ enums */
+
+export const familyAccessStatus = pgEnum('family_access_status', [
+  'pending_review',
+  'needs_information',
+  'approved',
+  'rejected',
+  'suspended',
+  'revoked',
+]);
+
+export const familyContentStatus = pgEnum('family_content_status', [
+  'published',
+  'pending_review',
+  'removed',
+]);
+
+export const familyAudience = pgEnum('family_audience', ['verified_community', 'group']);
+
+export const familyJoinPolicy = pgEnum('family_join_policy', [
+  'approval_required',
+  'open_to_verified',
+]);
+
+export const familyGroupMemberStatus = pgEnum('family_group_member_status', [
+  'pending',
+  'joined',
+  'left',
+]);
+
+export const familyConversationKind = pgEnum('family_conversation_kind', ['direct', 'group']);
+
+export const familyRequestStatus = pgEnum('family_request_status', [
+  'pending',
+  'accepted',
+  'declined',
+]);
+
+export const familyReportTarget = pgEnum('family_report_target', [
+  'post',
+  'comment',
+  'message',
+  'member',
+  'group',
+]);
+
+export const familyReportReason = pgEnum('family_report_reason', [
+  'harassment',
+  'privacy',
+  'impersonation',
+  'partisan',
+  'spam',
+  'other',
+]);
+
+export const familyReportStatus = pgEnum('family_report_status', [
+  'open',
+  'reviewing',
+  'resolved',
+  'dismissed',
+]);
+
+/* ---------------------------------------------------------------- members */
+
+export const familyMembers = pgTable(
+  'family_members',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    displayName: text('display_name').notNull(),
+    relationship: text('relationship').notNull().default(''),
+    locale: text('locale').notNull().default('ar'),
+    status: familyAccessStatus('status').notNull().default('pending_review'),
+    verifiedAt: timestamp('verified_at', { withTimezone: true }),
+    suspendedReason: text('suspended_reason').notNull().default(''),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true }),
+  },
+  (t) => [index('family_members_status_idx').on(t.status)],
+);
+
+export const familySessions = pgTable(
+  'family_sessions',
+  {
+    id: text('id').primaryKey(), // sha256 of the bearer token
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('family_sessions_member_idx').on(t.memberId)],
+);
+
+export const familyAccessRequests = pgTable(
+  'family_access_requests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: 'cascade' }),
+    status: familyAccessStatus('status').notNull().default('pending_review'),
+    relationshipType: text('relationship_type').notNull(),
+    note: text('note').notNull().default(''),
+    reference: text('reference').notNull().unique(),
+    reviewerNote: text('reviewer_note').notNull().default(''),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('family_access_requests_member_idx').on(t.memberId),
+    index('family_access_requests_status_idx').on(t.status),
+  ],
+);
+
+/* ----------------------------------------------------------------- groups */
+
+export const familyGroups = pgTable('family_groups', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: text('name').notNull(),
+  description: text('description').notNull().default(''),
+  rules: text('rules').array().notNull().default([]),
+  joinPolicy: familyJoinPolicy('join_policy').notNull().default('approval_required'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const familyGroupMembers = pgTable(
+  'family_group_members',
+  {
+    groupId: uuid('group_id')
+      .notNull()
+      .references(() => familyGroups.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: 'cascade' }),
+    role: text('role').notNull().default('member'), // member | moderator
+    status: familyGroupMemberStatus('status').notNull().default('joined'),
+    joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.groupId, t.memberId] }),
+    index('family_group_members_member_idx').on(t.memberId),
+  ],
+);
+
+/* ----------------------------------------------------------------- content */
+
+export const familyPosts = pgTable(
+  'family_posts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    authorId: uuid('author_id')
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: 'cascade' }),
+    title: text('title').notNull().default(''),
+    body: text('body').notNull(),
+    audience: familyAudience('audience').notNull(),
+    groupId: uuid('group_id').references(() => familyGroups.id, { onDelete: 'cascade' }),
+    contentNote: text('content_note').notNull().default(''),
+    status: familyContentStatus('status').notNull().default('pending_review'),
+    clientRequestId: uuid('client_request_id').notNull(),
+    removedAt: timestamp('removed_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('family_posts_client_idx').on(t.authorId, t.clientRequestId),
+    index('family_posts_created_idx').on(t.createdAt),
+    index('family_posts_audience_idx').on(t.audience, t.createdAt),
+    index('family_posts_group_idx').on(t.groupId, t.createdAt),
+    index('family_posts_author_idx').on(t.authorId),
+    index('family_posts_status_idx').on(t.status),
+  ],
+);
+
+export const familyComments = pgTable(
+  'family_comments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    postId: uuid('post_id')
+      .notNull()
+      .references(() => familyPosts.id, { onDelete: 'cascade' }),
+    authorId: uuid('author_id')
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: 'cascade' }),
+    body: text('body').notNull(),
+    status: familyContentStatus('status').notNull().default('published'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('family_comments_post_idx').on(t.postId, t.createdAt),
+    index('family_comments_author_idx').on(t.authorId),
+  ],
+);
+
+/* ----------------------------------------------------------- conversations */
+
+export const familyConversations = pgTable('family_conversations', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  kind: familyConversationKind('kind').notNull(),
+  groupId: uuid('group_id').references(() => familyGroups.id, { onDelete: 'set null' }),
+  title: text('title').notNull().default(''),
+  lastMessage: text('last_message').notNull().default(''),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const familyConversationMembers = pgTable(
+  'family_conversation_members',
+  {
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => familyConversations.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: 'cascade' }),
+    muted: boolean('muted').notNull().default(false),
+    archived: boolean('archived').notNull().default(false),
+    lastReadAt: timestamp('last_read_at', { withTimezone: true }),
+    joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow(),
+    leftAt: timestamp('left_at', { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.conversationId, t.memberId] }),
+    index('family_conversation_members_member_idx').on(t.memberId),
+  ],
+);
+
+export const familyConversationRequests = pgTable(
+  'family_conversation_requests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    fromMemberId: uuid('from_member_id')
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: 'cascade' }),
+    toMemberId: uuid('to_member_id')
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: 'cascade' }),
+    note: text('note').notNull().default(''),
+    status: familyRequestStatus('status').notNull().default('pending'),
+    conversationId: uuid('conversation_id').references(() => familyConversations.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    respondedAt: timestamp('responded_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('family_conversation_requests_to_idx').on(t.toMemberId, t.status),
+    index('family_conversation_requests_from_idx').on(t.fromMemberId, t.status),
+  ],
+);
+
+export const familyMessages = pgTable(
+  'family_messages',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => familyConversations.id, { onDelete: 'cascade' }),
+    senderId: uuid('sender_id')
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: 'cascade' }),
+    body: text('body').notNull(),
+    clientMessageId: uuid('client_message_id').notNull(),
+    removedAt: timestamp('removed_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('family_messages_client_idx').on(t.senderId, t.clientMessageId),
+    index('family_messages_conversation_idx').on(t.conversationId, t.createdAt),
+  ],
+);
+
+/* --------------------------------------------------------------- safety */
+
+export const familyReports = pgTable(
+  'family_reports',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    reporterId: uuid('reporter_id')
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: 'cascade' }),
+    targetType: familyReportTarget('target_type').notNull(),
+    targetId: uuid('target_id').notNull(),
+    reasonCode: familyReportReason('reason_code').notNull(),
+    details: text('details').notNull().default(''),
+    status: familyReportStatus('status').notNull().default('open'),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    resolution: text('resolution').notNull().default(''),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('family_reports_status_idx').on(t.status, t.createdAt),
+    index('family_reports_target_idx').on(t.targetType, t.targetId),
+  ],
+);
+
+export const familyBlocks = pgTable(
+  'family_blocks',
+  {
+    blockerId: uuid('blocker_id')
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: 'cascade' }),
+    blockedId: uuid('blocked_id')
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.blockerId, t.blockedId] }), index('family_blocks_blocked_idx').on(t.blockedId)],
+);
+
+export const familyPreferences = pgTable('family_preferences', {
+  memberId: uuid('member_id')
+    .primaryKey()
+    .references(() => familyMembers.id, { onDelete: 'cascade' }),
+  notificationPreview: text('notification_preview').notNull().default('generic'),
+  discoverable: boolean('discoverable').notNull().default(true),
+  push: boolean('push').notNull().default(false),
+  groupNotifications: boolean('group_notifications').notNull().default(true),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/* -------------------------------------------------------- audit + limits */
+
+/**
+ * Hash-chained audit trail for every staff action on family data, mirroring
+ * the public site's audit_log. Content is never stored here: ids, actions and
+ * short reasons only.
+ */
+export const familyAuditLog = pgTable(
+  'family_audit_log',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+    actorId: text('actor_id').notNull().default(''),
+    actorKind: text('actor_kind').notNull().default('staff'), // staff | member | system
+    action: text('action').notNull(),
+    entity: text('entity').notNull().default(''),
+    entityId: text('entity_id').notNull().default(''),
+    summary: text('summary').notNull().default(''),
+    prevHash: text('prev_hash').notNull().default(''),
+    hash: text('hash').notNull(),
+  },
+  (t) => [uniqueIndex('family_audit_hash_idx').on(t.hash), index('family_audit_at_idx').on(t.at)],
+);
+
+export const familyRateHits = pgTable(
+  'family_rate_hits',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    bucket: text('bucket').notNull(),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('family_rate_hits_idx').on(t.bucket, t.at)],
+);

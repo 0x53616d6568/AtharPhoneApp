@@ -50,19 +50,19 @@ function Flower({
     <G transform={`translate(${x} ${y}) rotate(${rot}) scale(${scale})`}>
       {[0, 72, 144, 216, 288].map((angle) => (
         <G key={angle} transform={`rotate(${angle})`}>
-          <Path d={PETAL} fill={colors.white} stroke={colors.goldInk} strokeWidth={1.15} />
+          <Path d={PETAL} fill={colors.white} stroke={colors.goldInk} strokeWidth={1.35} />
           <Path
             d={PETAL_VEIN}
             fill="none"
             stroke={colors.goldInk}
             strokeWidth={0.8}
-            opacity={0.45}
+            opacity={0.55}
           />
         </G>
       ))}
       {/* gold ring centre */}
       <Circle cx={0} cy={0} r={3} fill={colors.gold} />
-      <Circle cx={0} cy={0} r={1.3} fill={colors.white} />
+      <Circle cx={0} cy={0} r={1.3} fill={colors.goldInk} opacity={0.85} />
     </G>
   );
 }

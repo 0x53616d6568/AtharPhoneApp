@@ -129,7 +129,7 @@ export function TunisiaMap({
 }) {
   const { width: windowWidth } = useWindowDimensions();
   const { locale } = useLocale();
-  const width = Math.min(Math.max(windowWidth - 40, 240), 360);
+  const width = Math.min(Math.max(windowWidth - 40, 240), 420);
   const height = width * (TUNISIA_HEIGHT / TUNISIA_WIDTH);
 
   const project = (longitude: number, latitude: number) =>
@@ -239,7 +239,7 @@ export function TunisiaMap({
             d={TUNISIA_PATH}
             fill="url(#athar-land)"
             stroke={colors.flame}
-            strokeWidth={0.4}
+            strokeWidth={0.55}
             strokeLinejoin="round"
           />
         </Svg>
@@ -257,7 +257,7 @@ export function TunisiaMap({
         {/* martyr lights, grouped by proximity */}
         {clusters.map((cluster) => {
           if (cluster.kind === 'group') {
-            const size = Math.min(36, 20 + Math.sqrt(cluster.members.length) * 3);
+            const size = Math.min(38, 24 + Math.sqrt(cluster.members.length) * 3);
             return (
               <View
                 key={`group-${cluster.members[0].id}-${cluster.members.length}`}
@@ -376,6 +376,7 @@ export function TunisiaMap({
                   style={[
                     styles.mapLabel,
                     label.major && styles.mapLabelMajor,
+                    selectedRegion?.name === label.name && styles.mapLabelSelected,
                     { left: label.x - label.w / 2, top: label.y - 6, width: label.w },
                   ]}
                 >
@@ -396,9 +397,6 @@ export function TunisiaMap({
             نقطة = شهيد · دائرة = مجموعة · ماسة = نصب تذكاري
           </Text>
         </View>
-        <Text variant="caption" style={styles.legendHint}>
-          اضغط مجموعة لقراءة أسمائها، أو جهة من القائمة لعرض ملفّاتها.
-        </Text>
       </View>
     </View>
   );
@@ -440,15 +438,15 @@ const styles = StyleSheet.create({
 
   lightHalo: {
     position: 'absolute',
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     backgroundColor: colors.lineSoft,
   },
   light: {
-    width: 9,
-    height: 9,
-    borderRadius: 4.5,
+    width: 11,
+    height: 11,
+    borderRadius: 5.5,
     backgroundColor: colors.flame,
     borderWidth: 1.5,
     borderColor: CREAM,
@@ -469,15 +467,15 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.panel,
   },
-  clusterLabel: { color: colors.panel, fontSize: 11, fontWeight: '700', lineHeight: 14 },
+  clusterLabel: { color: colors.panel, fontSize: 13, fontWeight: '700', lineHeight: 16 },
 
   memorialHalo: {
     position: 'absolute',
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     backgroundColor: colors.goldSoft,
-    opacity: 0.9,
+    opacity: 0.55,
   },
   memorialShadow: {
     position: 'absolute',
@@ -530,4 +528,5 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.ink2,
   },
+  mapLabelSelected: { color: colors.flame2, fontWeight: '700' },
 });

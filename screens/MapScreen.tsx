@@ -23,7 +23,7 @@ import {
   StaleBanner,
   Text,
 } from '../components/ui';
-import { BarRow, InfoNote } from '../components/rows';
+import { BarRow } from '../components/rows';
 import {
   TunisiaMap,
   type MartyrPoint,
@@ -121,8 +121,6 @@ export default function MapScreen() {
   );
 
   const max = regions[0]?.count ?? 1;
-  const activeCode = selected ?? regions[0]?.code ?? null;
-  const active = regions.find((region) => region.code === activeCode) ?? null;
   const selectedRegion = selected
     ? regions.find((region) => region.code === selected) ?? null
     : null;
@@ -147,8 +145,7 @@ export default function MapScreen() {
       }}
     >
       <Text variant="body" style={styles.lede}>
-        كلّ نور هو شهيد في موضع استشهاده المسجّل. تُجمع الأنوار المتقاربة في دوائر مرقّمة
-        يمكن فتحها لقراءة الأسماء، والقائمة أسفل الخريطة تعرض التوزيع حسب الجهة.
+        كلّ نور هو شهيد في موضع استشهاده. اضغط دائرة مرقّمة لقراءة الأسماء في هذا الموضع.
       </Text>
 
       {stats.fromCache || regionsRes.fromCache || martyrs.fromCache ? <StaleBanner /> : null}
@@ -188,7 +185,6 @@ export default function MapScreen() {
             <Chip
               label="أسماء الجهات"
               active={layers.labels}
-              count={regions.length}
               onPress={() => setLayers((current) => ({ ...current, labels: !current.labels }))}
             />
           </View>
@@ -249,18 +245,12 @@ export default function MapScreen() {
             </Card>
           ) : null}
 
-          <InfoNote>
-            <Text variant="caption">
-              المواضع هي إحداثيات الاستشهاد المسجّلة والنصب التذكارية، لا رموز تقريبية.
-              القائمة أسفل الخريطة تعرض المحتوى نفسه نصّاً وتعمل بلوحة المفاتيح.
-            </Text>
-          </InfoNote>
 
-          {active ? (
+          {selectedRegion ? (
             <Card style={styles.activeCard}>
-              <Text variant="h3">{active.name}</Text>
+              <Text variant="h3">{selectedRegion.name}</Text>
               <Text variant="bodySm" style={styles.activeCount}>
-                {translate('{n} من الشهداء', locale, { n: formatNumber(active.count) })}
+                {translate('{n} من الشهداء', locale, { n: formatNumber(selectedRegion.count) })}
               </Text>
               <Button
                 label="عرض ملفّات الجهة"
@@ -269,11 +259,12 @@ export default function MapScreen() {
                 onPress={() =>
                   navigation.navigate('Tabs', {
                     screen: 'Register',
-                    params: { region: active.code },
+                    params: { region: selectedRegion.code },
                   })
                 }
                 style={styles.activeButton}
               />
+              <Button label="إلغاء التحديد" variant="ghost" fullWidth onPress={() => setSelected(null)} />
             </Card>
           ) : null}
 
@@ -291,6 +282,7 @@ export default function MapScreen() {
               label={region.name}
               count={region.count}
               max={max}
+              selected={selected === region.code}
               onPress={() => {
                 setSelected(region.code);
                 setCluster(null);

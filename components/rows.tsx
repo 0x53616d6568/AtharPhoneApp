@@ -37,7 +37,7 @@ export function MartyrRow({
   // Horizontal jasmine strand in the space between the data and the arrow,
   // narrower on small screens so it never reaches the date line.
   const { width: windowWidth } = useWindowDimensions();
-  const garlandWidth = Math.round(Math.min(58, Math.max(40, windowWidth * 0.13)));
+  const garlandWidth = Math.round(Math.min(92, Math.max(56, windowWidth * 0.2)));
 
   return (
     <Card
@@ -160,11 +160,13 @@ export function BarRow({
   count,
   max,
   onPress,
+  selected = false,
 }: {
   label: string;
   count: number;
   max: number;
   onPress?: () => void;
+  selected?: boolean;
 }) {
   const ratio = max > 0 ? Math.max(0.04, count / max) : 0;
   return (
@@ -172,10 +174,11 @@ export function BarRow({
       onPress={onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={onPress ? `${label}، ${count}` : undefined}
+      accessibilityState={onPress ? { selected } : undefined}
       style={({ pressed }) => [styles.barRow, pressed && onPress && styles.barPressed]}
     >
       <View style={styles.barHeader}>
-        <Text variant="bodySm" numberOfLines={1} style={styles.barLabel}>
+        <Text variant="bodySm" numberOfLines={1} style={[styles.barLabel, selected && styles.barLabelSelected]}>
           {label}
         </Text>
         <Text variant="bodySm" style={styles.barCount}>
@@ -252,7 +255,7 @@ const styles = StyleSheet.create({
   },
   infoText: { flex: 1 },
 
-  barRow: { marginBottom: spacing.md },
+  barRow: { marginBottom: spacing.md, minHeight: 48, justifyContent: 'center' },
   barPressed: { opacity: 0.75 },
   barHeader: {
     flexDirection: 'row',
@@ -262,7 +265,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   barLabel: { flex: 1, color: colors.ink },
-  barCount: { color: colors.flame2, fontWeight: '700' },
+  barCount: { color: colors.flame2, fontWeight: '700', fontSize: 16, lineHeight: 24 },
+  barLabelSelected: { color: colors.flame2, fontWeight: '700' },
   barTrack: {
     height: 10,
     backgroundColor: colors.lineSoft,

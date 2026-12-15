@@ -122,19 +122,30 @@ const BEADS = Array.from({ length: 29 }, (_, index) => {
 function Jasmine({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   return (
     <G transform={`translate(${x} ${y}) scale(${scale})`}>
+      {/* back petals: smaller, warm cream, offset half a petal behind */}
+      {[36, 108, 180, 252, 324].map((angle) => (
+        <G key={`b-${angle}`} transform={`rotate(${angle}) scale(0.82)`}>
+          <Path
+            d="M 0 0 C -5 -6 -4 -15 0 -19 C 4 -15 5 -6 0 0 Z"
+            fill={colors.goldSoft}
+            stroke={colors.goldInk}
+            strokeWidth={1.2}
+          />
+        </G>
+      ))}
       {[0, 72, 144, 216, 288].map((angle) => (
         <G key={angle} transform={`rotate(${angle})`}>
           <Path
             d="M 0 0 C -5 -6 -4 -15 0 -19 C 4 -15 5 -6 0 0 Z"
-            fill={CREAM}
-            stroke={colors.line}
-            strokeWidth={0.9}
+            fill={colors.white}
+            stroke={colors.goldInk}
+            strokeWidth={1.2}
           />
-          <Path d="M 0 -2 L 0 -15" stroke={colors.line} strokeWidth={0.4} opacity={0.7} />
+          <Path d="M 0 -2 L 0 -15" stroke={colors.goldInk} strokeWidth={0.6} opacity={0.5} />
         </G>
       ))}
       <Circle cx={0} cy={0} r={3} fill={colors.gold} />
-      <Circle cx={0} cy={0} r={1.3} fill={CREAM} opacity={0.7} />
+      <Circle cx={0} cy={0} r={1.3} fill={colors.goldInk} opacity={0.85} />
     </G>
   );
 }
@@ -144,11 +155,11 @@ function Bud({ x, y, angle = 0 }: { x: number; y: number; angle?: number }) {
     <G transform={`translate(${x} ${y}) rotate(${angle})`}>
       <Path
         d="M 0 0 C -3.5 -2 -3.5 -7 0 -9 C 3.5 -7 3.5 -2 0 0 Z"
-        fill={CREAM}
-        stroke={colors.line}
-        strokeWidth={0.8}
+        fill={colors.white}
+        stroke={colors.goldInk}
+        strokeWidth={1}
       />
-      <Path d="M 0 0 L 0 -7" stroke={colors.line} strokeWidth={0.4} opacity={0.7} />
+      <Path d="M 0 0 L 0 -7" stroke={colors.goldInk} strokeWidth={0.5} opacity={0.6} />
     </G>
   );
 }
@@ -157,6 +168,7 @@ function Leaf({ x, y, angle, fill }: { x: number; y: number; angle: number; fill
   return (
     <G transform={`translate(${x} ${y}) rotate(${angle})`}>
       <Path d="M 0 0 C -4 -5 -3 -12 0 -15 C 3 -12 4 -5 0 0 Z" fill={fill} stroke={colors.line} strokeWidth={0.5} />
+      <Path d="M 0 -1.5 L 0 -12" stroke={colors.panel} strokeWidth={0.7} opacity={0.55} fill="none" />
     </G>
   );
 }
@@ -169,6 +181,7 @@ export function CandleArt({ lit }: { lit: boolean }) {
   const sway = useRef(new Animated.Value(0.5)).current;
   const core = useRef(new Animated.Value(0.5)).current;
   const haloPulse = useRef(new Animated.Value(0.5)).current;
+  const ignite = useRef(new Animated.Value(0)).current;
   const sparks = useRef([
     new Animated.Value(0),
     new Animated.Value(0),
@@ -242,6 +255,31 @@ export function CandleArt({ lit }: { lit: boolean }) {
     };
   }, [lit, reduceMotion, flicker, sway, core, haloPulse, sparks]);
 
+  // Ignition: one orchestrated pop (overshoot, then rest) when lit.
+  useEffect(() => {
+    if (!lit) {
+      ignite.setValue(0);
+      return;
+    }
+    if (reduceMotion) {
+      ignite.setValue(1);
+      return;
+    }
+    ignite.setValue(0);
+    const anim = Animated.timing(ignite, {
+      toValue: 1,
+      duration: 540,
+      easing: Easing.back(1.35),
+      useNativeDriver: USE_NATIVE_DRIVER,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [lit, reduceMotion, ignite]);
+  const haloIntro = ignite.interpolate({ inputRange: [0, 1], outputRange: [0.72, 1] });
+  // The flame never scales below 30%: even if frames stall on a slow
+  // device, the candle stays lit and visible.
+  const igniteFlame = ignite.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] });
+
   const flameScaleY = flicker.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1.07] });  const flameScaleX = flicker.interpolate({ inputRange: [0, 1], outputRange: [1.03, 0.96] });
   const flameShift = sway.interpolate({ inputRange: [0, 1], outputRange: [-1.6, 1.6] });
   const flameTilt = sway.interpolate({ inputRange: [0, 1], outputRange: ['-2.5deg', '2.5deg'] });
@@ -252,8 +290,8 @@ export function CandleArt({ lit }: { lit: boolean }) {
 
   const label = translate(
     lit
-      ? 'شمعة ذكرى مضاءة أمام قوس تونسي، مع غصن زيتون وياسمين'
-      : 'شمعة ذكرى غير مضاءة أمام قوس تونسي، مع غصن زيتون وياسمين',
+      ? 'شمعة ذكرى مضاءة أمام قوس تونسي، مع إكليل ياسمين'
+      : 'شمعة ذكرى غير مضاءة أمام قوس تونسي، مع إكليل ياسمين',
     locale,
   );
 
@@ -263,7 +301,7 @@ export function CandleArt({ lit }: { lit: boolean }) {
       {lit ? (
         <>
           <Animated.View
-            style={[styles.haloWide, { opacity: haloOpacity, transform: [{ scale: haloScale }] }]}
+            style={[styles.haloWide, { opacity: haloOpacity, transform: [{ scale: haloScale }, { scale: haloIntro }] }]}
             pointerEvents="none"
           >
             <Svg width={220} height={220} viewBox="0 0 220 220">
@@ -279,7 +317,7 @@ export function CandleArt({ lit }: { lit: boolean }) {
           </Animated.View>
 
           <Animated.View
-            style={[styles.halo, { opacity: haloOpacity, transform: [{ scale: haloScale }] }]}
+            style={[styles.halo, { opacity: haloOpacity, transform: [{ scale: haloScale }, { scale: haloIntro }] }]}
             pointerEvents="none"
           >
             <Svg width={150} height={150} viewBox="0 0 150 150">
@@ -311,8 +349,8 @@ export function CandleArt({ lit }: { lit: boolean }) {
             <Stop offset="1" stopColor={BRASS_DARK} />
           </LinearGradient>
           <LinearGradient id="athar-niche" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={colors.soft} stopOpacity={0.75} />
-            <Stop offset="1" stopColor={colors.panel} stopOpacity={0.3} />
+            <Stop offset="0" stopColor={colors.soft} stopOpacity={lit ? 0.95 : 0.75} />
+            <Stop offset="1" stopColor={colors.panel} stopOpacity={lit ? 0.5 : 0.3} />
           </LinearGradient>
         </Defs>
 
@@ -337,7 +375,7 @@ export function CandleArt({ lit }: { lit: boolean }) {
           strokeLinecap="round"
           opacity={0.45}
         />
-        <Path d="M 130 38 l 4 6 l -4 6 l -4 -6 Z" fill={colors.gold} opacity={0.7} />
+        <Path d="M 130 38 l 4 6 l -4 6 l -4 -6 Z" fill={colors.gold} opacity={lit ? 1 : 0.7} />
         <Path d="M 44 302 L 216 302" stroke={colors.line} strokeWidth={1} />
 
         {/* 29 beads: one for each day of the revolution */}
@@ -363,6 +401,9 @@ export function CandleArt({ lit }: { lit: boolean }) {
             y={point(theta).y - 2}
             scale={index === 3 ? 0.55 : 0.45}
           />
+        ))}
+        {[212, 237, 262, 287, 312, 335].map((theta) => (
+          <Circle key={`bb-${theta}`} cx={point(theta).x} cy={point(theta).y - 2} r={1.5} fill={colors.gold} opacity={0.8} />
         ))}
         {[212, 262, 312].map((theta) => (
           <Leaf key={theta} x={point(theta).x} y={point(theta).y - 1} angle={tangent(theta) + 38} fill={colors.ok} />
@@ -421,6 +462,9 @@ export function CandleArt({ lit }: { lit: boolean }) {
             }
           />
         ))}
+        {[10, 32, 55, 75, 105, 125, 147, 170].map((theta) => (
+          <Circle key={`fb-${theta}`} cx={point(theta).x} cy={point(theta).y} r={1.6} fill={colors.gold} opacity={0.85} />
+        ))}
         {[12, 55, 105, 150].map((theta) => (
           <Leaf key={theta} x={point(theta).x} y={point(theta).y} angle={tangent(theta) - 38} fill={colors.ok} />
         ))}
@@ -429,6 +473,25 @@ export function CandleArt({ lit }: { lit: boolean }) {
 
         {/* the crown is all jasmine: no olives, no leaves */}
       </Svg>
+
+      {/* wax pool + dish reflection: light answering the flame */}
+      {lit ? (
+        <>
+          <Animated.View style={[styles.waxPool, { opacity: coreOpacity }]} pointerEvents="none">
+            <Svg width={28} height={10} viewBox="0 0 28 10">
+              <Ellipse cx={14} cy={5} rx={12} ry={3.4} fill={LIGHT} opacity={0.55} />
+            </Svg>
+          </Animated.View>
+          <Animated.View
+            style={[styles.dishGlow, { opacity: flicker, transform: [{ translateX: flameShift }] }]}
+            pointerEvents="none"
+          >
+            <Svg width={64} height={12} viewBox="0 0 64 12">
+              <Ellipse cx={32} cy={6} rx={29} ry={4.2} fill={LIGHT} opacity={0.4} />
+            </Svg>
+          </Animated.View>
+        </>
+      ) : null}
 
       {/* ------------------------------------------------------- the fire */}
       {lit ? (
@@ -442,6 +505,7 @@ export function CandleArt({ lit }: { lit: boolean }) {
                   { rotate: flameTilt },
                   { scaleY: flameScaleY },
                   { scaleX: flameScaleX },
+                  { scale: igniteFlame },
                 ],
               },
             ]}
@@ -472,7 +536,7 @@ export function CandleArt({ lit }: { lit: boolean }) {
           </Animated.View>
 
           <Animated.View
-            style={[styles.core, { opacity: coreOpacity, transform: [{ scaleY: coreScaleY }] }]}
+            style={[styles.core, { opacity: coreOpacity, transform: [{ scaleY: coreScaleY }, { scale: igniteFlame }] }]}
             pointerEvents="none"
           >
             <Svg width={20} height={32} viewBox="0 0 20 32">
@@ -511,11 +575,12 @@ export function CandleArt({ lit }: { lit: boolean }) {
                     {
                       scale: spark.interpolate({ inputRange: [0, 1], outputRange: [1, 0.35] }),
                     },
+                    { scale: ignite },
                   ],
                 },
               ]}
             >
-              <View style={styles.sparkDot} />
+              <View style={[styles.sparkDot, { width: [5, 7, 4][index], height: [5, 7, 4][index], borderRadius: [2.5, 3.5, 2][index] }]} />
             </Animated.View>
           ))}
         </>
@@ -530,6 +595,8 @@ const styles = StyleSheet.create({
     height: H,
     alignSelf: 'center',
   },
+  waxPool: { position: 'absolute', left: 116, top: 191 },
+  dishGlow: { position: 'absolute', left: 98, top: 292 },
   haloWide: {
     position: 'absolute',
     left: 20,

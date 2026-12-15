@@ -89,7 +89,7 @@ export default function CandleScreen() {
   return (
     <Screen
       header={<PageHeader title="شمعة ذكرى" eyebrow="لحظة وفاء" />}
-      background={<VigilGlow />}
+      background={<VigilGlow lit={lit} />}
       refreshing={stats.refreshing}
       onRefresh={stats.reload}
     >

@@ -4,8 +4,8 @@
  * read-only API does not expose), and the message can be shared.
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { Share, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Share, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import {
   Button,
@@ -38,6 +38,12 @@ type LocalCandle = {
 };
 
 const STORAGE_KEY = 'local-candles';
+const TOTAL_KEY = 'local-candles-total';
+
+/** Local calendar day (never UTC): the daily candle resets at local midnight. */
+function dayKeyOf(d: Date): string {
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
 
 export default function CandleScreen() {
   const navigation = useAppNavigation();
@@ -47,36 +53,66 @@ export default function CandleScreen() {
   const martyrName = route.params?.martyrName ?? null;
 
   const [message, setMessage] = useState('');
-  const [lit, setLit] = useState(false);
   const [history, setHistory] = useState<LocalCandle[]>([]);
+  const [totalLit, setTotalLit] = useState(0);
+  const [justLit, setJustLit] = useState<LocalCandle | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
+  const busyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const stats = useResource('stats', () => api.getStats().then((r) => r.data), {
     cacheKey: 'stats',
   });
 
   useEffect(() => {
-    void storage.get<LocalCandle[]>(STORAGE_KEY).then((value) => setHistory(value ?? []));
+    void (async () => {
+      const entries = (await storage.get<LocalCandle[]>(STORAGE_KEY)) ?? [];
+      setHistory(entries);
+      const savedTotal = await storage.get<number>(TOTAL_KEY);
+      const initialTotal = savedTotal ?? entries.length;
+      setTotalLit(initialTotal);
+      if (savedTotal === null) await storage.set(TOTAL_KEY, initialTotal);
+      setReady(true);
+    })();
+    return () => {
+      if (busyTimer.current) clearTimeout(busyTimer.current);
+    };
   }, []);
 
+  const todayKey = dayKeyOf(new Date());
+  const isToday = (entry: LocalCandle) => dayKeyOf(new Date(entry.at)) === todayKey;
+  const anyLitToday = history.some(isToday);
+  const contextLitToday = history.some(
+    (entry) => isToday(entry) && (martyrId ? entry.martyrId === martyrId : entry.martyrId === null),
+  );
+
   const light = useCallback(async () => {
+    if (busy || !ready || contextLitToday) return;
     const entry: LocalCandle = {
-      id: `${Date.now()}`,
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
       martyrId,
       martyrName,
       message: message.trim(),
       at: new Date().toISOString(),
     };
+    setBusy(true);
     const next = [entry, ...history].slice(0, 50);
+    const nextTotal = totalLit + 1;
     setHistory(next);
+    setTotalLit(nextTotal);
+    setJustLit(entry);
+    setMessage('');
     await storage.set(STORAGE_KEY, next);
-    setLit(true);
-  }, [history, martyrId, martyrName, message]);
+    await storage.set(TOTAL_KEY, nextTotal);
+    await AccessibilityInfo.announceForAccessibility(translate('تمّ إشعال الشمعة.', locale));
+    busyTimer.current = setTimeout(() => setBusy(false), 700);
+  }, [busy, ready, contextLitToday, history, totalLit, martyrId, martyrName, message, locale]);
 
   const share = useCallback(async () => {
     const target = martyrName
       ? translate('لـ{name}', locale, { name: martyrName })
       : translate('لشهداء الثورة', locale);
-    const body = message.trim();
+    const body = justLit?.message ?? '';
     await Share.share({
       message: translate(
         'أشعلتُ شمعة ذكرى {target} في «أثر» — السجل الرقمي لذاكرة الثورة.{body}',
@@ -84,12 +120,12 @@ export default function CandleScreen() {
         { target, body: body ? `\n«${body}»` : '' },
       ),
     });
-  }, [martyrName, message, locale]);
+  }, [martyrName, justLit, locale]);
 
   return (
     <Screen
       header={<PageHeader title="شمعة ذكرى" eyebrow="لحظة وفاء" />}
-      background={<VigilGlow lit={lit} />}
+      background={<VigilGlow lit={anyLitToday} />}
       refreshing={stats.refreshing}
       onRefresh={stats.reload}
     >
@@ -98,7 +134,7 @@ export default function CandleScreen() {
       </Text>
 
       <View style={styles.vigil}>
-        <CandleArt lit={lit} />
+        <CandleArt lit={anyLitToday} />
         <Text style={styles.target} numberOfLines={2}>
           {martyrName ? translate('لـ{name}', locale, { name: martyrName }) : translate('لشهداء الثورة', locale)}
         </Text>
@@ -125,15 +161,17 @@ export default function CandleScreen() {
         />
 
         <Button
-          label={lit ? 'أشعل شمعة أخرى' : 'أشعل الشمعة'}
+          label={contextLitToday ? 'أُشعلت اليوم' : 'أشعل الشمعة'}
           onPress={() => {
             void light();
           }}
           fullWidth
           icon="candle"
+          loading={busy}
+          disabled={!ready || contextLitToday}
         />
 
-        {lit ? (
+        {justLit ? (
           <View style={styles.successBox}>
             <Text variant="body" style={styles.successText}>
               أُشعلت شمعة على هذا الجهاز. يمكنك مشاركة الرسالة مع من تحبّ.
@@ -173,7 +211,7 @@ export default function CandleScreen() {
       {history.length > 0 ? (
         <>
           <Divider />
-          <SectionTitle title="شموع هذا الجهاز" hint={translate('{n} شمعة', locale, { n: history.length })} />
+          <SectionTitle title="شموع هذا الجهاز" hint={translate('{n} شمعة', locale, { n: totalLit })} />
           {history.slice(0, 5).map((item) => (
             <Card key={item.id} style={styles.historyCard}>
               <Text variant="body" numberOfLines={3}>

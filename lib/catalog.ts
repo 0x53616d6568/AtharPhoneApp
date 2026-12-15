@@ -1986,6 +1986,8 @@ export const CATALOG: Record<string, { fr: string; en: string }> = {
     en: 'Family space',
   },
   'رسالة جديدة': { fr: 'Nouveau message', en: 'New message' },
+  'أُشعلت اليوم': { fr: 'Allumée aujourd’hui', en: 'Lit today' },
+  'تمّ إشعال الشمعة.': { fr: 'Bougie allumée.', en: 'Candle lit.' },
   'كلّ نور هو شهيد في موضع استشهاده. اضغط دائرة مرقّمة لقراءة الأسماء في هذا الموضع.': { fr: 'Chaque lumière est un martyr au lieu enregistré de son décès. Touchez un cercle numéroté pour lire les noms à cet endroit.', en: 'Each light is a martyr at their recorded place of death. Tap a numbered circle to read the names there.' },
   'إلغاء التحديد': { fr: 'Effacer la sélection', en: 'Clear selection' },
   'رسائلك خاصة بالمشاركين. لا ندّعي تشفيراً طرفاً لطرف — التفاصيل في القواعد.': { fr: 'Vos messages sont privés entre participants. Nous ne prétendons pas de chiffrement de bout en bout — détails dans les règles.', en: 'Your messages are private to participants. We do not claim end-to-end encryption — details in the guidelines.' },

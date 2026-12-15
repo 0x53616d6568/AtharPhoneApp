@@ -6,8 +6,7 @@ import React, { useState } from 'react';
 import { Share } from 'react-native';
 import { Button, Card, Field, Text } from '../../components/ui';
 import { spacing } from '../../lib/design-tokens';
-import { useLocale } from '../../lib/locale';
-import { relationships, type Copy, type Relationship } from './relationships';
+import { relationships, useCopy, type Copy, type Relationship } from './relationships';
 
 type Person = { id: string; displayName: string; relationship: string };
 type Role = 'creator' | 'deputy' | 'member';
@@ -31,12 +30,7 @@ const roles: Record<Role, Copy> = {
   member: ['فرد من العائلة', 'Membre', 'Member'],
 };
 
-function useCopy() {
-  const { locale } = useLocale();
-  return (...copy: Copy) => copy[locale === 'ar' ? 0 : locale === 'fr' ? 1 : 2];
-}
-
-function RelationshipPicker({ value, onChange, busy }: { value?: Relationship; onChange: (value: Relationship) => void; busy: boolean }) {
+export function RelationshipPicker({ value, onChange, busy }: { value?: Relationship; onChange: (value: Relationship) => void; busy: boolean }) {
   const t = useCopy();
   return <>
     <Text>{t('ما صلتك بالشهيد؟', 'Quel est votre lien de parenté ?', 'What is your relationship?')}</Text>

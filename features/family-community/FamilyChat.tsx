@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Field, PageHeader, Screen, Text } from '../../components/ui';
 import { colors, radius, spacing } from '../../lib/design-tokens';
 import { useLocale } from '../../lib/locale';
-import type { Copy } from './relationships';
+import { useCopy } from './relationships';
 
 type Message = { id: string; body: string; createdAt: string; senderName: string; mine: boolean; canDelete: boolean };
 type Page = { more: boolean; messages: Message[] };
@@ -25,7 +25,7 @@ const status = (error: unknown) => error instanceof Error ? error.message : '';
 export function FamilyChat({ familyName, call, onClose }: Props) {
   const { locale } = useLocale();
   const insets = useSafeAreaInsets();
-  const t = (...copy: Copy) => copy[locale === 'ar' ? 0 : locale === 'fr' ? 1 : 2];
+  const t = useCopy();
   // The newest page is replaced on each refresh, so deletions show up. Older pages are added above it.
   const [latest, setLatest] = useState<Page>();
   const [older, setOlder] = useState<Page>();

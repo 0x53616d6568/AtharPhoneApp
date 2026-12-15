@@ -8,7 +8,6 @@ import { buildApp } from '../src/app.js';
 import type { Database } from '../src/db/client.js';
 import * as schema from '../src/db/schema.js';
 import { deliverNext, type Transports } from '../src/lib/delivery.js';
-import { allowAll } from '../src/lib/rate-limit.js';
 import { DrizzleAccessRepository } from '../src/modules/access/drizzle-repository.js';
 import { importPhone } from '../src/modules/founders.js';
 
@@ -19,13 +18,16 @@ const client = new PGlite();
 const pglite = drizzle(client, { schema });
 const db = pglite as unknown as Database;
 let app: Awaited<ReturnType<typeof buildApp>>;
+/** Set to true to make every rate limit refuse. */
+let exhausted = false;
 
 beforeAll(async () => {
   await migrate(pglite, { migrationsFolder: './drizzle' });
-  app = await buildApp({ repo: new DrizzleAccessRepository(db), limiter: allowAll, accounts: { db, authKey, ttlHours: 8, staffKey } });
+  app = await buildApp({ repo: new DrizzleAccessRepository(db), limiter: { consume: async () => !exhausted }, accounts: { db, authKey, ttlHours: 8, staffKey } });
 }, 60_000);
 afterAll(async () => { await app.close(); await client.close(); });
 beforeEach(async () => {
+  exhausted = false;
   await client.exec('truncate family_units, family_members, family_import_batches, family_audit_log cascade');
 });
 
@@ -300,7 +302,7 @@ describe('chat', () => {
     for (let i = 1; i <= 54; i++) await say(owner.token, 'm' + i);
     const stored = await db.select().from(schema.familyUnitMessages);
     expect(stored).toHaveLength(55);
-    expect(stored.some(item => /^m\d/.test(item.body))).toBe(false);
+    expect(stored.some(item => /^m\d+$/.test(item.body))).toBe(false);
     const first = (await read(owner.token)).data;
     expect([first.messages.length, first.more]).toEqual([50, true]);
     const second = (await read(owner.token, '?before=' + first.messages[49].id)).data;
@@ -320,5 +322,69 @@ describe('chat', () => {
     expect((await call('POST', '/family/messages/delete', person.token, { id: owners.id })).status).toBe(404);
     expect((await call('POST', '/family/messages/delete', owner.token, { id: theirs.id })).status).toBe(204);
     expect(await bodies(person.token)).toEqual(['من المنشئ']);
+  });
+});
+
+describe('access rules shared by every route', () => {
+  const id = randomUUID();
+  it('keeps staff routes closed to visitors, members and wrong keys', async () => {
+    const { token } = await creator();
+    const routes = [['GET', '/internal/founders'], ['POST', '/internal/founders/import'], ['POST', '/internal/founders/activation'],
+      ['POST', '/internal/founders/memorial'], ['POST', '/internal/founders/cancel'], ['GET', '/internal/memories'],
+      ['GET', `/internal/memories/${id}/media`], ['POST', '/internal/recovery'], ['GET', '/internal/reviews'], ['POST', '/internal/reviews']] as const;
+    for (const [method, path] of routes) {
+      for (const key of [undefined, token, 'c'.repeat(64), authKey]) {
+        expect([path, (await call(method, path, key, method === 'POST' ? {} : undefined)).status]).toEqual([path, 401]);
+      }
+    }
+  });
+
+  it('refuses a suspended member everywhere, even with a live session', async () => {
+    const { token, id: memberId } = await creator();
+    await client.query("update family_members set status = 'suspended' where id = $1", [memberId]);
+    const routes = [['GET', '/family'], ['POST', '/family/code'], ['GET', '/family/messages'], ['GET', '/memories'],
+      ['POST', '/reference/issue'], ['POST', '/auth/sessions/revoke-others']] as const;
+    for (const [method, path] of routes) {
+      expect([path, [401, 403].includes((await call(method, path, token, method === 'POST' ? {} : undefined)).status)]).toEqual([path, true]);
+    }
+    expect(await login({ phone: '20123451' })).toBeUndefined();
+  });
+
+  it('applies the rate limit to every guarded action', async () => {
+    const { token } = await creator();
+    const relative = await visitor('50111222');
+    await client.query("update family_members set status = 'approved', memorial_public_id = 'ATH-7', requires_reference = false where display_name = 'زائر'");
+    const newcomer = await visitor('50111223');
+    exhausted = true;
+    const attempts: [string, string | undefined, object][] = [
+      ['/auth/login', undefined, { phone: '20123451', password }], ['/auth/activate', undefined, { code: 'ABCD', password }],
+      ['/auth/register', undefined, {}], ['/auth/recover', undefined, {}], ['/auth/mfa/setup', token, { password }],
+      ['/family/code', token, {}], ['/family/messages', token, { body: 'x', clientMessageId: id }], ['/memories', token, { body: 'x' }],
+      ['/family/join', newcomer, { code: 'ABCD-EFGH', relationship: 'child' }],
+      ['/reference/issue', relative, {}], ['/reference/redeem', newcomer, { code: 'A'.repeat(20), relationship: 'child' }],
+    ];
+    for (const [path, session, body] of attempts) {
+      expect([path, (await call('POST', path, session, body)).status]).toEqual([path, 429]);
+    }
+  });
+
+  it('still honours single-use codes issued before families existed', async () => {
+    const issuer = await visitor('50111222');
+    await client.query("update family_members set status = 'approved', memorial_public_id = 'ATH-7', requires_reference = false");
+    const { data, status } = await call('POST', '/reference/issue', issuer, {});
+    expect(status).toBe(201);
+    expect(data.code).toMatch(/^([0-9A-F]{4}-){4}[0-9A-F]{4}$/);
+    const relative = await visitor('50111223');
+    expect((await call('POST', '/reference/redeem', issuer, { code: data.code, relationship: 'child' })).status).toBe(409);
+    expect((await call('POST', '/reference/redeem', relative, { code: data.code.toLowerCase(), relationship: 'child' })).status).toBe(204);
+    const access = (await call('GET', '/access', relative)).data;
+    expect(access).toMatchObject({ status: 'approved', member: { memorialPublicId: 'ATH-7' } });
+    const { rows } = await client.query(`select m.relationship, m.requires_reference, m.verified_at is not null as verified,
+      r.status, r.memorial_public_id, r.relationship_type from family_members m join family_access_requests r on r.member_id = m.id
+      where m.joined_through_member_id is not null`);
+    expect(rows).toEqual([{ relationship: 'child', requires_reference: false, verified: true,
+      status: 'approved', memorial_public_id: 'ATH-7', relationship_type: 'child' }]);
+    const another = await visitor('50111224');
+    expect((await call('POST', '/reference/redeem', another, { code: data.code, relationship: 'child' })).status).toBe(404);
   });
 });

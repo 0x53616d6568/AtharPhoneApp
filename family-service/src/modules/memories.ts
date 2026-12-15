@@ -8,7 +8,7 @@ import { openBytes, openField, sealBytes, sealField } from '../lib/private-field
 import { maxMediaBytes, maxVideoBytes, prepareMedia } from '../lib/private-media.js';
 import { sendPrivateMedia } from '../lib/private-media-response.js';
 import type { AccountAudit, AccountOptions, FamilyTransaction } from './account.js';
-import type { RateLimiter } from '../lib/rate-limit.js';
+import { enforceLimit, type RateLimiter } from '../lib/rate-limit.js';
 
 const memory = z.object({ body: z.string().trim().min(1).max(2000) }).strict();
 const dailyLimit = 150_000_000;
@@ -54,7 +54,7 @@ export function registerMemoryRoutes(app: FastifyInstance, db: AccountOptions['d
     if (!input.success) throw new ApiError('invalid_parameter', 'Enter a memory.');
     await db.transaction(async tx => {
       const owner = await authorize(request, tx);
-      if (!await limiter.consume('memory:' + owner, 20, 3600)) throw new ApiError('rate_limited', 'Try again later.');
+      await enforceLimit(limiter, 'memory:' + owner, 20, 3600);
       await tx.insert(familyMemories).values({ memberId: owner, body: sealField(input.data.body, privateKey, 'memory:' + owner) });
       await audit(tx, owner, 'memory.created');
     });
@@ -70,7 +70,7 @@ export function registerMemoryRoutes(app: FastifyInstance, db: AccountOptions['d
     if (!params.success || !request.isMultipart()) throw new ApiError('invalid_parameter', 'Choose a photo, voice recording or video.');
     const kind = params.data.kind;
     const owner = await db.transaction(tx => authorize(request, tx));
-    if (!await limiter.consume('memory-media:' + owner, 8, 3600)) throw new ApiError('rate_limited', 'Try again later.');
+    await enforceLimit(limiter, 'memory-media:' + owner, 8, 3600);
     let bytes: Buffer | undefined;
     for await (const part of request.parts({ limits: { fileSize: kind === 'video' ? maxVideoBytes : maxMediaBytes } })) {
       if (part.type !== 'file' || part.fieldname !== 'file' || bytes) throw new ApiError('invalid_parameter', 'Send one file.');

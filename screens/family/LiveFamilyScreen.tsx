@@ -9,9 +9,9 @@ import { spacing } from '../../lib/design-tokens';
 import { useLocale } from '../../lib/locale';
 import { useAppNavigation } from '../../navigation/types';
 import { PrivateMemoryMedia } from '../../features/family-community/PrivateMemoryMedia';
-import { FamilyPanel, JoinFamilyForm, type Family } from '../../features/family-community/FamilyPanel';
+import { FamilyPanel, JoinFamilyForm, RelationshipPicker, type Family } from '../../features/family-community/FamilyPanel';
 import { FamilyChat } from '../../features/family-community/FamilyChat';
-import { relationships, type Copy } from '../../features/family-community/relationships';
+import { useCopy, type Copy, type Relationship } from '../../features/family-community/relationships';
 
 type Access = { status: string; member: { memorialPublicId?: string; requiresReference?: boolean } | null;
   request: { reference: string; reviewerNote?: string; status: string; memorialPublicId?: string } | null };
@@ -25,11 +25,13 @@ const statuses: Record<string, Copy> = {
   revoked: ['انتهت العضوية', 'Adhésion révoquée', 'Membership revoked'],
 };
 
+type Mode = 'login' | 'register' | 'recover' | 'activate';
+
 export default function LiveFamilyScreen() {
   const navigation = useAppNavigation();
   const { locale } = useLocale();
-  const t = (ar: string, fr: string, en: string) => ({ ar, fr, en })[locale];
-  const [mode, setMode] = useState<'login' | 'register' | 'recover' | 'activate'>('login');
+  const t = useCopy();
+  const [mode, setMode] = useState<Mode>('login');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
@@ -46,7 +48,7 @@ export default function LiveFamilyScreen() {
   const [memories, setMemories] = useState<Memory[]>([]);
   const [remainingBytes, setRemainingBytes] = useState<number>();
   const [shareConfirmation, setShareConfirmation] = useState('');
-  const [relationship, setRelationship] = useState<keyof typeof relationships>('mother');
+  const [relationship, setRelationship] = useState<Relationship>('mother');
   const [token, setToken] = useState('');
   const [access, setAccess] = useState<Access>();
   const [feedback, setFeedback] = useState('');
@@ -67,16 +69,7 @@ export default function LiveFamilyScreen() {
           return;
         }
         setToken(saved);
-        setAccess(state);
-        setMemorial(state.request?.memorialPublicId ?? '');
-        const current = await loadFamily(saved);
-        if (mounted) setFamily(current);
-        if (state.status === 'approved') {
-          const values = await call<Memory[]>('/memories', undefined, saved);
-          if (mounted) setMemories(values);
-          const budget = await call<{ remainingBytes: number }>('/memories/upload-budget', undefined, saved);
-          if (mounted) setRemainingBytes(budget.remainingBytes);
-        }
+        await showSpace(state, saved);
       } catch {
         if (mounted) setFeedback(t('تعذّر استعادة الجلسة.', 'Impossible de restaurer la session.', 'Could not restore your session.'));
       } finally { if (mounted) setBusy(false); }
@@ -128,25 +121,35 @@ export default function LiveFamilyScreen() {
     await refresh();
   });
   async function refresh(session = token) {
-    const state = await call<Access>('/access', undefined, session);
+    await showSpace(await call<Access>('/access', undefined, session), session);
+  }
+  /** Loads what this access state allows, and clears everything it does not. */
+  async function showSpace(state: Access, session: string) {
+    const approved = state.status === 'approved';
+    const signedOut = state.status === 'not_authenticated';
     setAccess(state);
-    if (state.status !== 'approved') setIssuedCode('');
     setMemorial(state.request?.memorialPublicId ?? '');
-    if (state.status === 'approved') {
-      const [memories, budget] = await Promise.all([
-        call<Memory[]>('/memories', undefined, session),
-        call<{ remainingBytes: number }>('/memories/upload-budget', undefined, session),
-      ]);
-      setMemories(memories);
-      setRemainingBytes(budget.remainingBytes);
-    } else {
+    if (signedOut) setToken('');
+    if (!approved) {
+      setIssuedCode('');
       setMemories([]);
       setRemainingBytes(undefined);
     }
-    if (state.status === 'not_authenticated') {
-      setToken('');
-      setFamily(undefined);
-    } else setFamily(await loadFamily(session));
+    const [currentFamily, entries, budget] = await Promise.all([
+      signedOut ? undefined : loadFamily(session),
+      approved ? call<Memory[]>('/memories', undefined, session) : [],
+      approved ? call<{ remainingBytes: number }>('/memories/upload-budget', undefined, session) : undefined,
+    ]);
+    setFamily(currentFamily);
+    setMemories(entries);
+    setRemainingBytes(budget?.remainingBytes);
+  }
+  /** Never carries a password or a code from one form to another. */
+  function switchMode(next: Mode) {
+    setPassword('');
+    setCode('');
+    setFeedback('');
+    setMode(next);
   }
 
   async function perform(task: () => Promise<void>) {
@@ -279,11 +282,11 @@ export default function LiveFamilyScreen() {
         ? t('تفعيل الحساب', 'Activer le compte', 'Activate account') : t('إنشاء حساب', 'Créer un compte', 'Create account')}
         onPress={() => void signIn()} disabled={busy} />
       <Button variant="outline" label={mode === 'login' ? t('إنشاء حساب', 'Créer un compte', 'Create account') : t('لديّ حساب', 'J’ai déjà un compte', 'I have an account')}
-        disabled={busy} onPress={() => { setPassword(''); setCode(''); setFeedback(''); setMode(mode === 'login' ? 'register' : 'login'); }} />
+        disabled={busy} onPress={() => switchMode(mode === 'login' ? 'register' : 'login')} />
       {mode === 'login' && <Button variant="ghost" label={t('لديّ رمز تفعيل', 'J’ai un code d’activation', 'I have an activation code')}
-        disabled={busy} onPress={() => { setPassword(''); setCode(''); setFeedback(''); setMode('activate'); }}/>}
+        disabled={busy} onPress={() => switchMode('activate')}/>}
       {mode === 'login' && <Button variant="ghost" label={t('مساعدة لاسترجاع الحساب', 'Aide pour récupérer le compte', 'Help recovering your account')}
-        disabled={busy} onPress={() => { setPassword(''); setCode(''); setFeedback(''); setMode('recover'); }}/>}
+        disabled={busy} onPress={() => switchMode('recover')}/>}
     </Card> : <Card style={{ gap: spacing.md }}>
       {access && !awaitingReference && !canRequest && statuses[access.status] && <Text>{t(...statuses[access.status])}</Text>}
       {access?.request && <Text>{access.request.reference}</Text>}
@@ -293,10 +296,7 @@ export default function LiveFamilyScreen() {
       {family && <FamilyPanel family={family} busy={busy} send={sendFamily} />}
       {awaitingReference && family?.state !== 'waiting' && <JoinFamilyForm busy={busy} send={sendFamily} />}
       {canRequest && <>
-        <Text>{t('ما صلتك بالشهيد؟', 'Quel est votre lien de parenté ?', 'What is your relationship?')}</Text>
-        {Object.entries(relationships).map(([key, labels]) =>
-          <Button key={key} variant={key === relationship ? 'primary' : 'outline'} label={t(...labels)}
-            onPress={() => setRelationship(key as keyof typeof relationships)} disabled={busy} />)}
+        <RelationshipPicker value={relationship} onChange={setRelationship} busy={busy} />
         <Field label={t('معرّف الملف إن كنت تعرفه', 'Référence du dossier si connue', 'Memorial ID if known')}
           value={memorial} onChangeText={setMemorial} maxLength={32} autoCapitalize="characters" />
         <Field label={t('اسم الشهيد وتوضيح مختصر', 'Nom du martyr et courte précision', 'Martyr’s name and a short explanation')}
@@ -359,9 +359,7 @@ export default function LiveFamilyScreen() {
           })}/>
         </Card>)}
       </>}
-      <Button label={t('تحديث الحالة', 'Actualiser', 'Refresh status')} disabled={busy} onPress={() => void perform(async () => {
-        await refresh();
-      })} />
+      <Button label={t('تحديث الحالة', 'Actualiser', 'Refresh status')} disabled={busy} onPress={() => void perform(refresh)} />
       <Card>
         <Text>{t('حماية الحساب', 'Sécurité du compte', 'Account security')}</Text>
         {setupSecret ? <>

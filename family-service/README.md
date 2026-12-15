@@ -157,18 +157,8 @@ There are no push notifications, photos or voice messages.
 
 ### Import the creators' file
 
-Staff normally upload the file on the website, where they can also pick the
-right martyr when several share a name. The command below does the same checks
-from a terminal. Start from `templates/founders.csv`, or use an `.xlsx` file with the same
-columns: `full_name`, `phone`, `email`, `martyr_name`, and optionally
-`martyr_id`. French and Arabic column names also work. Limit: 500 rows.
-
-```sh
-# FAMILY_STAFF_KEY, FAMILY_API_URL and ATHAR_API_URL must be set.
-npm run import:founders -- people.xlsx --actor 1                      # check only
-npm run import:founders -- people.xlsx --actor 1 --apply              # refuses if anything is wrong
-npm run import:founders -- people.xlsx --actor 1 --apply --continue   # skip unusable rows
-```
+Staff upload a CSV or `.xlsx` file on the website, which reads it, suggests the
+right martyr and sends the rows here. Limit: 500 rows.
 
 | Row | Result |
 | --- | --- |

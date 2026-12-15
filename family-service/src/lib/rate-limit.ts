@@ -1,4 +1,5 @@
 import type { Pool } from 'pg';
+import { ApiError } from './errors.js';
 
 /**
  * Sliding-window limiter backed by family_rate_hits. Kept behind an interface
@@ -7,6 +8,11 @@ import type { Pool } from 'pg';
 export interface RateLimiter {
   /** Returns true when the action is allowed, false when it must be refused. */
   consume(key: string, limit: number, windowSeconds: number): Promise<boolean>;
+}
+
+/** Counts one attempt, and refuses it once the limit is reached. */
+export async function enforceLimit(limiter: RateLimiter, key: string, limit: number, windowSeconds: number) {
+  if (!await limiter.consume(key, limit, windowSeconds)) throw new ApiError('rate_limited', 'Try again later.');
 }
 
 /** Test/no-op limiter: always allows. */

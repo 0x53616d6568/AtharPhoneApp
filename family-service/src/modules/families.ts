@@ -11,7 +11,7 @@ import { familyAccessRequests, familyMembers, familyUnitMembers as unitMembers, 
 import { groupCode, newCode, typedCode } from '../lib/codes.js';
 import { ApiError } from '../lib/errors.js';
 import { openField, sealField } from '../lib/private-fields.js';
-import type { RateLimiter } from '../lib/rate-limit.js';
+import { enforceLimit, type RateLimiter } from '../lib/rate-limit.js';
 import { relationshipType } from './access/routes.js';
 import type { AccountAudit, AccountOptions, FamilyTransaction } from './account.js';
 import { approveMembership, lockSessionMember } from './membership.js';
@@ -25,9 +25,6 @@ export function registerFamilyRoutes(app: FastifyInstance, db: AccountOptions['d
     const code = newCode(CODE_LENGTH);
     const codeHash = digest('family-code:' + code);
     return { codeHash, codeSealed: sealField(code, authKey, 'family-code:' + codeHash) };
-  };
-  const limit = async (key: string, max: number, seconds: number) => {
-    if (!await limiter.consume(key, max, seconds)) throw new ApiError('rate_limited', 'Try again later.');
   };
   const invalid = (message: string) => new ApiError('invalid_parameter', message);
 
@@ -102,7 +99,7 @@ export function registerFamilyRoutes(app: FastifyInstance, db: AccountOptions['d
   app.post('/family/code', async request => ({
     data: await db.transaction(async tx => {
       const { member, unit } = await manager(tx, request);
-      await limit('family:code:' + unit.id, 12, 86_400);
+      await enforceLimit(limiter, 'family:code:' + unit.id, 12, 86_400);
       await tx.update(familyUnits).set(codeFields()).where(eq(familyUnits.id, unit.id));
       await audit(tx, member.id, 'family.code_replaced');
       return view(tx, member);
@@ -114,7 +111,7 @@ export function registerFamilyRoutes(app: FastifyInstance, db: AccountOptions['d
     if (!input.success) throw invalid('Enter the family code and your relationship.');
     const data = await db.transaction(async tx => {
       const member = await lockSessionMember(tx, request);
-      await limit('family:join:' + member.id, 10, 900);
+      await enforceLimit(limiter, 'family:join:' + member.id, 10, 900);
       if (await currentFamily(tx, member.id)) throw new ApiError('CONFLICT', 'You already belong to a family or asked to join one.');
       const [unit] = await tx.select().from(familyUnits).where(eq(familyUnits.codeHash, digest('family-code:' + input.data.code)));
       if (!unit) throw new ApiError('NOT_FOUND', 'The family code is not valid.');

@@ -6,16 +6,19 @@ import { bearerToken, hashToken } from '../lib/auth.js';
 import { ApiError } from '../lib/errors.js';
 import type { FamilyTransaction } from './account.js';
 
+export const isInactive = (status: string) => status === 'suspended' || status === 'revoked';
+
 /** The signed-in member, locked for the rest of the transaction. */
 export async function lockSessionMember(tx: FamilyTransaction, request: FastifyRequest) {
   const token = bearerToken(request.headers.authorization);
   if (!token) throw new ApiError('unauthorized', 'Sign in first.');
+  const sessionId = hashToken(token);
   const [row] = await tx.select({ member: familyMembers }).from(familyMembers)
     .innerJoin(familySessions, eq(familySessions.memberId, familyMembers.id))
-    .where(and(eq(familySessions.id, hashToken(token)), gt(familySessions.expiresAt, new Date())))
+    .where(and(eq(familySessions.id, sessionId), gt(familySessions.expiresAt, new Date())))
     .for('update', { of: familyMembers });
-  if (!row || ['suspended', 'revoked'].includes(row.member.status)) throw new ApiError('unauthorized', 'Sign in first.');
-  return row.member;
+  if (!row || isInactive(row.member.status)) throw new ApiError('unauthorized', 'Sign in first.');
+  return { ...row.member, sessionId };
 }
 
 /**

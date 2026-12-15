@@ -8,7 +8,7 @@ import type { createDatabase } from '../db/client.js';
 import { familyActivations, familyAuditLog, familyDeliveries, familyFactors, familyMembers, familyRecoveryGrants, familySessions } from '../db/schema.js';
 import { bearerToken, hashToken, newToken } from '../lib/auth.js';
 import { ApiError } from '../lib/errors.js';
-import type { RateLimiter } from '../lib/rate-limit.js';
+import { enforceLimit, type RateLimiter } from '../lib/rate-limit.js';
 import { openField, phoneNumber, sealField } from '../lib/private-fields.js';
 import { registerStaffRoutes } from './staff.js';
 import { registerMemoryRoutes } from './memories.js';
@@ -16,7 +16,7 @@ import { registerReferenceRoutes } from './reference.js';
 import { registerFounderRoutes } from './founders.js';
 import { registerFamilyRoutes } from './families.js';
 import { registerChatRoutes } from './chat.js';
-import { approveMembership } from './membership.js';
+import { approveMembership, isInactive, lockSessionMember } from './membership.js';
 import { typedCode } from '../lib/codes.js';
 
 export type AccountOptions = {
@@ -30,6 +30,7 @@ export type AccountAudit = (tx: FamilyTransaction, memberId: string, action: str
 const derive = promisify(scrypt);
 const phone = z.string().max(32).transform(phoneNumber).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/));
 const password = z.string().min(1).max(128);
+const newPassword = password.min(15);
 const factorCode = z.string().trim().toUpperCase().regex(/^(\d{6}|[A-F0-9]{16})$/);
 const login = z.union([
   z.object({ phone, password, code: factorCode.optional() }).strict(),
@@ -37,7 +38,7 @@ const login = z.union([
 ]);
 const register = z.object({
   phone,
-  password: z.string().min(15).max(128),
+  password: newPassword,
   displayName: z.string().trim().min(1).max(80).regex(/^[^\p{Cc}]+$/u),
   locale: z.enum(['ar','fr','en']).default('ar'),
 }).strict();
@@ -63,7 +64,7 @@ function codeStep(secret: string, token: string) {
 export function registerAccountRoutes(app: FastifyInstance, { db, authKey, ttlHours, staffKey }: AccountOptions, limiter: RateLimiter) {
   const digest = (value: string) => createHmac('sha256', Buffer.from(authKey, 'hex')).update(value).digest('hex');
   const take = async (bucket: string, limit: number) => {
-    if (!await limiter.consume(bucket, limit, 900)) throw new ApiError('rate_limited', 'Try again later.');
+    await enforceLimit(limiter, bucket, limit, 900);
   };
   const audit: AccountAudit = async (tx, memberId, action, staffId) => {
     await tx.execute(sql`select pg_advisory_xact_lock(75188310)`);
@@ -87,24 +88,13 @@ export function registerAccountRoutes(app: FastifyInstance, { db, authKey, ttlHo
   registerChatRoutes(app, db, authKey, limiter, audit);
   registerMemoryRoutes(app, db, authKey, limiter, audit);
   registerReferenceRoutes(app, db, limiter, audit);
-  const activeSession = async (tx: FamilyTransaction, request: FastifyRequest) => {
-    const token = bearerToken(request.headers.authorization);
-    if (!token) throw new ApiError('unauthorized', 'Sign in first.');
-    const id = hashToken(token);
-    const [member] = await tx.select({ id: familyMembers.id, passwordHash: familyMembers.passwordHash, status: familyMembers.status })
-      .from(familyMembers).innerJoin(familySessions, eq(familySessions.memberId, familyMembers.id))
-      .where(and(eq(familySessions.id, id), gt(familySessions.expiresAt, new Date())))
-      .for('update', { of: familyMembers });
-    if (!member || ['suspended','revoked'].includes(member.status)) throw new ApiError('unauthorized', 'Sign in first.');
-    return { ...member, sessionId: id };
-  };
 
   app.post('/auth/mfa/setup', async request => {
     await ipLimit(request, 'mfa-setup', 12);
     const input = z.object({ password }).strict().safeParse(request.body);
     if (!input.success) throw new ApiError('invalid_parameter', 'Enter your password.');
     return db.transaction(async tx => {
-      const member = await activeSession(tx, request);
+      const member = await lockSessionMember(tx, request);
       await take('mfa-setup:' + member.id, 5);
       if (!await validPassword(input.data.password, member.passwordHash)) throw new ApiError('unauthorized', 'Invalid sign-in details.');
       const [factor] = await tx.select().from(familyFactors).where(eq(familyFactors.memberId, member.id));
@@ -124,7 +114,7 @@ export function registerAccountRoutes(app: FastifyInstance, { db, authKey, ttlHo
     const input = z.object({ code: z.string().regex(/^\d{6}$/) }).strict().safeParse(request.body);
     if (!input.success) throw new ApiError('invalid_parameter', 'Enter six digits.');
     await db.transaction(async tx => {
-      const member = await activeSession(tx, request);
+      const member = await lockSessionMember(tx, request);
       await take('mfa-confirm:' + member.id, 10);
       const [factor] = await tx.select().from(familyFactors).where(eq(familyFactors.memberId, member.id));
       if (!factor || factor.enabled) throw new ApiError('CONFLICT', 'Begin authenticator setup first.');
@@ -139,7 +129,7 @@ export function registerAccountRoutes(app: FastifyInstance, { db, authKey, ttlHo
 
   app.post('/auth/sessions/revoke-others', async (request, reply) => {
     await db.transaction(async tx => {
-      const member = await activeSession(tx, request);
+      const member = await lockSessionMember(tx, request);
       await tx.delete(familySessions).where(and(eq(familySessions.memberId, member.id), ne(familySessions.id, member.sessionId)));
       await audit(tx, member.id, 'account.sessions_revoked');
     });
@@ -165,7 +155,7 @@ export function registerAccountRoutes(app: FastifyInstance, { db, authKey, ttlHo
   /** First sign-in of an imported account: the holder chooses the password, nobody sends one. */
   app.post('/auth/activate', async (request, reply) => {
     await ipLimit(request, 'activate', 20);
-    const input = z.object({ code: typedCode(16), password: z.string().min(15).max(128) })
+    const input = z.object({ code: typedCode(16), password: newPassword })
       .strict().safeParse(request.body);
     if (!input.success) throw new ApiError('invalid_parameter', 'Enter the activation code and a password of at least 15 characters.');
     const invalidCode = () => new ApiError('unauthorized', 'This activation code is invalid or expired.');
@@ -176,7 +166,7 @@ export function registerAccountRoutes(app: FastifyInstance, { db, authKey, ttlHo
     await db.transaction(async tx => {
       const [member] = await tx.select().from(familyMembers).where(eq(familyMembers.id, candidate.memberId)).for('update');
       const [used] = await tx.delete(familyActivations).where(live).returning();
-      if (!member || !used || member.passwordHash || ['suspended','revoked'].includes(member.status)) throw invalidCode();
+      if (!member || !used || member.passwordHash || isInactive(member.status)) throw invalidCode();
       await tx.update(familyMembers).set({ passwordHash, updatedAt: new Date() }).where(eq(familyMembers.id, member.id));
       await tx.delete(familyDeliveries).where(eq(familyDeliveries.memberId, member.id));
       // Without a confirmed martyr the account stays under review until staff link one.
@@ -197,7 +187,7 @@ export function registerAccountRoutes(app: FastifyInstance, { db, authKey, ttlHo
     const [member] = await db.select().from(familyMembers)
       .where(or(eq(familyMembers.loginKey, key), eq(familyMembers.emailKey, key))).limit(1);
     const valid = await validPassword(input.data.password, member?.passwordHash);
-    if (!member || !valid || ['suspended','revoked'].includes(member.status)) {
+    if (!member || !valid || isInactive(member.status)) {
       if (member) await db.transaction(tx => audit(tx, member.id, 'account.login_failed'));
       throw new ApiError('unauthorized', 'Invalid sign-in details.');
     }
@@ -205,7 +195,7 @@ export function registerAccountRoutes(app: FastifyInstance, { db, authKey, ttlHo
     const outcome = await db.transaction(async tx => {
       const [active] = await tx.select({ status: familyMembers.status }).from(familyMembers)
         .where(eq(familyMembers.id, member.id)).for('update');
-      if (!active || ['suspended','revoked'].includes(active.status)) throw new ApiError('unauthorized', 'Invalid sign-in details.');
+      if (!active || isInactive(active.status)) throw new ApiError('unauthorized', 'Invalid sign-in details.');
       const [factor] = await tx.select().from(familyFactors).where(eq(familyFactors.memberId, member.id));
       if (factor?.enabled) {
         if (!input.data.code) return 'required';
@@ -249,7 +239,7 @@ export function registerAccountRoutes(app: FastifyInstance, { db, authKey, ttlHo
   app.post('/auth/recover', async (request, reply) => {
     await ipLimit(request, 'assisted-recovery', 10);
     const input = z.object({ code: z.string().trim().toUpperCase().regex(/^[0-9A-F]{32}$/),
-      password: z.string().min(15).max(128) }).strict().safeParse(request.body);
+      password: newPassword }).strict().safeParse(request.body);
     if (!input.success) throw new ApiError('invalid_parameter', 'Enter a recovery code and new password.');
     const codeHash = hashToken(input.data.code);
     const [candidate] = await db.select({ memberId: familyRecoveryGrants.memberId }).from(familyRecoveryGrants)

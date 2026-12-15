@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { familyMembers, familyUnitMembers, familyUnitMessages as messages } from '../db/schema.js';
 import { ApiError } from '../lib/errors.js';
 import { openField, sealField } from '../lib/private-fields.js';
-import type { RateLimiter } from '../lib/rate-limit.js';
+import { enforceLimit, type RateLimiter } from '../lib/rate-limit.js';
 import type { AccountAudit, AccountOptions, FamilyTransaction } from './account.js';
 import { lockSessionMember } from './membership.js';
 
@@ -57,7 +57,7 @@ export function registerChatRoutes(app: FastifyInstance, db: AccountOptions['db'
     if (!input.success) throw new ApiError('invalid_parameter', 'Enter a message of at most 2000 characters.');
     await db.transaction(async tx => {
       const me = await membership(tx, request);
-      if (!await limiter.consume('chat:' + me.memberId, 30, 60)) throw new ApiError('rate_limited', 'Try again later.');
+      await enforceLimit(limiter, 'chat:' + me.memberId, 30, 60);
       const id = randomUUID();
       await tx.insert(messages).values({ id, unitId: me.unitId, senderId: me.memberId, createdAt: new Date(),
         clientMessageId: input.data.clientMessageId, body: sealField(input.data.body, authKey, 'chat:' + id) })

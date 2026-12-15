@@ -5,30 +5,29 @@
  * so the preview and the real import cannot disagree. No password is ever
  * generated: each account gets a single-use activation code.
  */
-import { randomUUID, timingSafeEqual } from 'node:crypto';
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { randomUUID } from 'node:crypto';
+import type { FastifyInstance } from 'fastify';
 import { and, desc, eq, inArray, isNull, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { familyActivations, familyDeliveries, familyImportBatches, familyMembers, familyUnits } from '../db/schema.js';
-import { bearerToken, hashToken } from '../lib/auth.js';
+import { hashToken } from '../lib/auth.js';
 import { groupCode, newCode } from '../lib/codes.js';
 import { ApiError } from '../lib/errors.js';
 import { openField, phoneNumber, sealField } from '../lib/private-fields.js';
+import { memorialId, staffActor as actor, staffGuard } from '../lib/staff.js';
 import type { AccountAudit, AccountOptions, FamilyTransaction } from './account.js';
-import { approveMembership } from './membership.js';
+import { approveMembership, isInactive } from './membership.js';
 
-export const MAX_ROWS = 500;
+const MAX_ROWS = 500;
 const ACTIVATION_DAYS = 14;
 
-export type ImportIssue =
+type ImportIssue =
   | 'name_missing' | 'contact_missing' | 'duplicate_in_file' | 'account_exists'
   | 'phone_missing' | 'phone_invalid' | 'email_missing' | 'email_invalid'
   | 'memorial_missing' | 'memorial_shared';
 /** These rows cannot become an account. Every other issue is a warning. */
-const blocking: ImportIssue[] = ['name_missing', 'contact_missing', 'duplicate_in_file', 'account_exists'];
+const blocking = new Set<ImportIssue>(['name_missing', 'contact_missing', 'duplicate_in_file', 'account_exists']);
 
-const actor = z.string().regex(/^\d{1,16}$/);
-const memorialId = z.string().regex(/^[A-Za-z0-9-]{1,32}$/);
 const importBody = z.object({
   actor,
   fileHash: z.string().regex(/^[a-f0-9]{64}$/),
@@ -53,13 +52,7 @@ export function importPhone(value: string): string | null {
 
 export function registerFounderRoutes(app: FastifyInstance, db: AccountOptions['db'], authKey: string, staffKey: string,
   audit: AccountAudit, digest: (value: string) => string) {
-  const expected = Buffer.from(hashToken(staffKey), 'hex');
-  const requireStaff = (request: FastifyRequest) => {
-    const token = bearerToken(request.headers.authorization);
-    if (!token || !timingSafeEqual(expected, Buffer.from(hashToken(token), 'hex'))) {
-      throw new ApiError('unauthorized', 'Staff access required.');
-    }
-  };
+  const requireStaff = staffGuard(staffKey);
 
   async function inspect(tx: FamilyTransaction, rows: z.infer<typeof importBody>['rows']) {
     const parsed = rows.map(row => {
@@ -86,19 +79,21 @@ export function registerFounderRoutes(app: FastifyInstance, db: AccountOptions['
       .where(inArray(familyMembers.memorialPublicId, memorials))).map(row => row.id) : []);
 
     const seen = new Set<string>();
-    for (const row of parsed) {
+    const perMemorial = new Map<string, number>();
+    const checked = parsed.map(row => {
       const own = [row.phoneKey, row.emailKey].filter(key => key !== null);
       if (own.some(key => seen.has(key))) row.issues.push('duplicate_in_file');
       if (own.some(key => existing.has(key))) row.issues.push('account_exists');
       // A skipped line must not block or flag a later line that is complete.
-      if (!row.issues.some(issue => blocking.includes(issue))) own.forEach(key => seen.add(key));
-    }
-    const checked = parsed.map(row => ({ ...row, create: !row.issues.some(issue => blocking.includes(issue)) }));
-    for (const row of checked) {
-      const id = row.memorialPublicId;
-      if (row.create && id && (linked.has(id) || checked.some(other => other !== row && other.create && other.memorialPublicId === id))) {
-        row.issues.push('memorial_shared');
+      const create = !row.issues.some(issue => blocking.has(issue));
+      if (create) {
+        own.forEach(key => seen.add(key));
+        if (row.memorialPublicId) perMemorial.set(row.memorialPublicId, (perMemorial.get(row.memorialPublicId) ?? 0) + 1);
       }
+      return { ...row, create };
+    });
+    for (const { create, memorialPublicId: id, issues } of checked) {
+      if (create && id && (linked.has(id) || (perMemorial.get(id) ?? 0) > 1)) issues.push('memorial_shared');
     }
     return checked;
   }
@@ -151,10 +146,9 @@ export function registerFounderRoutes(app: FastifyInstance, db: AccountOptions['
         created: accepted.length, skipped: rows.length - accepted.length });
       return checked;
     });
+    const create = result.filter(row => row.create).length;
     return { data: {
-      applied: !dryRun,
-      create: result.filter(row => row.create).length,
-      skip: result.filter(row => !row.create).length,
+      applied: !dryRun, create, skip: result.length - create,
       rows: result.map(({ line, create, issues }) => ({ line, create, issues })),
     } };
   });
@@ -183,7 +177,7 @@ export function registerFounderRoutes(app: FastifyInstance, db: AccountOptions['
     const [member] = await tx.select().from(familyMembers)
       .where(and(eq(familyMembers.id, id), eq(familyMembers.canCreateFamily, true))).for('update');
     if (!member) throw new ApiError('NOT_FOUND', 'Account not found.');
-    if (['suspended', 'revoked'].includes(member.status)) throw new ApiError('CONFLICT', 'The account is inactive.');
+    if (isInactive(member.status)) throw new ApiError('CONFLICT', 'The account is inactive.');
     return member;
   }
 

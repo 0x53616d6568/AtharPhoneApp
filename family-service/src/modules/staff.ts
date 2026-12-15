@@ -1,13 +1,15 @@
-import { randomBytes, timingSafeEqual } from 'node:crypto';
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { randomBytes } from 'node:crypto';
+import type { FastifyInstance } from 'fastify';
 import { and, desc, eq, gt, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { familyAccessRequests as requests, familyMembers as members, familySessions,
   familyMemories, familyMemoryMedia, familyRecoveryGrants, familyUnitMembers } from '../db/schema.js';
-import { bearerToken, hashToken } from '../lib/auth.js';
+import { hashToken } from '../lib/auth.js';
 import { ApiError } from '../lib/errors.js';
 import { openField } from '../lib/private-fields.js';
+import { memorialId, staffActor, staffGuard } from '../lib/staff.js';
 import type { AccountAudit, AccountOptions } from './account.js';
+import { isInactive } from './membership.js';
 import { readMemoryMedia } from './memories.js';
 import { sendPrivateMedia } from '../lib/private-media-response.js';
 
@@ -15,21 +17,15 @@ const open = ['pending_review', 'needs_information'] as const;
 const decision = z.object({
   requestId: z.uuid(),
   status: z.enum(['approved','needs_information','rejected','revoked']),
-  memorialPublicId: z.string().regex(/^[A-Za-z0-9-]{1,32}$/).optional(),
+  memorialPublicId: memorialId.optional(),
   note: z.string().trim().max(500).default(''),
-  actor: z.string().regex(/^\d{1,16}$/),
+  actor: staffActor,
 }).strict();
 
 export function registerStaffRoutes(app: FastifyInstance, db: AccountOptions['db'], authKey: string,
   staffKey: string, audit: AccountAudit) {
   if (!/^[a-f0-9]{64}$/i.test(staffKey) || staffKey === authKey) throw Error('Invalid family staff key');
-  const expected = Buffer.from(hashToken(staffKey), 'hex');
-  const requireStaff = (request: FastifyRequest) => {
-    const token = bearerToken(request.headers.authorization);
-    if (!token || !timingSafeEqual(expected, Buffer.from(hashToken(token), 'hex'))) {
-      throw new ApiError('unauthorized', 'Staff access required.');
-    }
-  };
+  const requireStaff = staffGuard(staffKey);
   app.get('/internal/memories', async request => {
     requireStaff(request);
     const rows = await db.select({ id: familyMemories.id, body: familyMemories.body, owner: members.id,
@@ -50,7 +46,7 @@ export function registerStaffRoutes(app: FastifyInstance, db: AccountOptions['db
 
   app.post('/internal/recovery', async request => {
     requireStaff(request);
-    const input = z.object({ requestId: z.uuid(), actor: z.string().regex(/^\d{1,16}$/), identityChecked: z.literal(true) })
+    const input = z.object({ requestId: z.uuid(), actor: staffActor, identityChecked: z.literal(true) })
       .strict().safeParse(request.body);
     if (!input.success) throw new ApiError('invalid_parameter', 'Verify the identity first.');
     const code = randomBytes(16).toString('hex').toUpperCase();
@@ -93,7 +89,7 @@ export function registerStaffRoutes(app: FastifyInstance, db: AccountOptions['db
       if (!target) throw new ApiError('NOT_FOUND', 'Request not found.');
       const [member] = await tx.select({ status: members.status, requiresReference: members.requiresReference }).from(members)
         .where(eq(members.id, target.memberId)).for('update');
-      if (!member || member.status === 'suspended' || member.status === 'revoked') {
+      if (!member || isInactive(member.status)) {
         throw new ApiError('CONFLICT', 'Membership is inactive.');
       }
       if ((status === 'revoked') !== (member.status === 'approved')) {

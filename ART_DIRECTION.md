@@ -7,7 +7,7 @@ are judged against it, not against taste alone.
 ## 1. Concept
 
 A public memory institution that happens to be an app. Paper and charcoal
-first; olive carries action; ember and red are indexing accents, never
+first; flag red carries action; ember is the archival accent, never
 decoration. The memorable element is the **arch and flame**: one architectural
 curve from Tunisian memory, one living light.
 
@@ -18,8 +18,8 @@ curve from Tunisian memory, one living light.
 | Shape | Architectural curves (horseshoe arch) against one organic form (the flame), joined by straight verticals. Corners are soft (6–18), never pill-shaped except chips and badges. |
 | Silhouette | The arch must read at 24px. The flame must read at 16px. Nothing essential depends on fine detail. |
 | Value | Three bands: paper ground, mid olive structure, dark ink text. The flame is the only warm value. |
-| Colour | Paper `#f2eee4`; panel `#fbf8f1`; ink `#252822`; olive `#59664e` (action); ember `#b58a61` (accent); red `#a2473e` (corrections and demonstration notices only). |
-| Edge | Uniform vector line, 1–2.4px. No bevels, no drop shadows, no texture noise. |
+| Colour | Paper `#f2eee4`; panel `#fbf8f1`; ink `#252822`; brand red `#c8102e` (action, exact in both palettes); ember `#b58a61` (accent); brick `#a2473e` (corrections only). Dark mode: warm charcoal grounds with the same exact red. The flag graphic itself keeps the official `#e70013`. |
+| Edge | Uniform vector line, 1–2.4px. No bevels, no texture noise. One exception: red-filled components (primary buttons, red medallions) carry a single soft warm shadow (`shadows.red` token). |
 | Material | Flat paper and matte brass. The flame is the only luminous surface. |
 | Light | A single warm source at the flame; everything else is unlit and flat. |
 | Detail | Concentrated at the flame and the base of the vigil; the arch stays plain. |
@@ -36,7 +36,7 @@ Arabic-first system type. No decorative face for long text.
 | h1 | 31 / 46 | page statements |
 | h2 | 26 / 40 | record names |
 | h3 | 22 / 34 | section titles |
-| title | 18 / 28 | rows, card titles |
+| title | 18 / 30 | rows, card titles — Readex Pro (reading face); Kufi is reserved for display sizes ≥22px |
 | body | 17 / 30 | reading text |
 | bodySm | 14 / 23 | secondary text |
 | label | 13 / 20 | form and metadata labels |

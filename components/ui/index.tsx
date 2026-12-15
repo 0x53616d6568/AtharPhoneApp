@@ -31,6 +31,7 @@ import {
   fontSize,
   layout,
   radius,
+  shadows,
   spacing,
   typography,
   type TextVariant,
@@ -64,12 +65,10 @@ export function Text({ children, variant = 'body', style, ...rest }: TextProps) 
   // The same typefaces as the web: Reem Kufi for display, Readex Pro for text.
   // A style that names its own family (the hand epigraph, a wordmark) wins.
   const flat = StyleSheet.flatten([base, style]);
+  // Kufi is for large display sizes only; the 18px 'title' size reads in
+  // Readex Pro, which is far more legible for settings rows and list names.
   const isDisplay =
-    variant === 'display' ||
-    variant === 'h1' ||
-    variant === 'h2' ||
-    variant === 'h3' ||
-    variant === 'title';
+    variant === 'display' || variant === 'h1' || variant === 'h2' || variant === 'h3';
   const family = isMono
     ? undefined
     : flat?.fontFamily ?? resolveFont(isDisplay, flat?.fontWeight);
@@ -408,7 +407,7 @@ const BUTTON_TONES: Record<
   { container: ViewStyle; text: TextStyle }
 > = {
   primary: {
-    container: { backgroundColor: colors.flame, borderColor: colors.flame },
+    container: { backgroundColor: colors.flame, borderColor: colors.flame, ...shadows.red },
     text: { color: colors.onFlame },
   },
   outline: {

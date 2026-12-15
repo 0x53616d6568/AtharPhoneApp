@@ -42,7 +42,7 @@ import { useLocale } from '../../../lib/locale';
 import { DEMO_MODE } from '../mock';
 import { useFamily } from '../FamilyProvider';
 import { initials } from '../utils';
-import type { FamilyAccessStatus, FamilyTab } from '../types';
+import type { FamilyAccessStatus } from '../types';
 import { useAppNavigation } from '../../../navigation/types';
 
 /* --------------------------------------------------------- raw user text */
@@ -60,12 +60,9 @@ export function UserText({
   const { rtl } = useLocale();
   const { scale, settings } = useA11y();
   const base = typography[variant];
+  // Kufi for large display sizes only; small titles read in Readex Pro.
   const isDisplay =
-    variant === 'display' ||
-    variant === 'h1' ||
-    variant === 'h2' ||
-    variant === 'h3' ||
-    variant === 'title';
+    variant === 'display' || variant === 'h1' || variant === 'h2' || variant === 'h3';
   return (
     <RNText
       maxFontSizeMultiplier={2}
@@ -163,47 +160,6 @@ export function PrivateHeader({
   );
 }
 
-/* ------------------------------------------------------------ inner nav */
-
-const TABS: Array<{ key: FamilyTab; label: string; icon: string }> = [
-  { key: 'community', label: 'المجتمع', icon: 'users' },
-  { key: 'groups', label: 'المجموعات', icon: 'lock' },
-  { key: 'messages', label: 'الرسائل', icon: 'message' },
-  { key: 'space', label: 'مساحتي', icon: 'person' },
-];
-
-export function PrivateNav({
-  active,
-  onChange,
-}: {
-  active: FamilyTab;
-  onChange: (tab: FamilyTab) => void;
-}) {
-  return (
-    <View style={styles.nav} accessibilityLabel="أقسام المساحة الخاصة">
-      {TABS.map((tab) => {
-        const selected = tab.key === active;
-        return (
-          <Pressable
-            key={tab.key}
-            onPress={() => onChange(tab.key)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            accessibilityLabel={tab.label}
-            style={({ pressed }) => [styles.navItem, pressed && styles.navPressed]}
-          >
-            <Icon name={tab.icon} size={22} color={selected ? colors.flame2 : colors.mute} />
-            <Text style={[styles.navLabel, selected && styles.navLabelActive]} numberOfLines={1}>
-              {tab.label}
-            </Text>
-            <View style={[styles.navRule, selected && styles.navRuleActive]} />
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 /* --------------------------------------------------------------- panels */
 
 export function ArchPanel({
@@ -283,14 +239,6 @@ export function Monogram({
         {initials(name)}
       </RNText>
     </View>
-  );
-}
-
-export function IndexNumber({ value }: { value: string }) {
-  return (
-    <RNText style={styles.indexNumber} accessibilityElementsHidden importantForAccessibility="no">
-      {value}
-    </RNText>
   );
 }
 
@@ -544,46 +492,14 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   headerSubtitle: {
-    fontSize: 15,
-    lineHeight: 23,
+    fontSize: 16,
+    lineHeight: 25,
     color: colors.onFlame,
     opacity: 0.95,
     textAlign: 'right',
     marginTop: 2,
   },
 
-  nav: {
-    flexDirection: 'row',
-    backgroundColor: colors.panel,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
-  },
-  navItem: {
-    flex: 1,
-    minHeight: 70,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingHorizontal: 2,
-    paddingTop: spacing.sm,
-  },
-  navPressed: { backgroundColor: colors.soft },
-  navLabel: {
-    fontSize: 14,
-    lineHeight: 19,
-    fontWeight: '700',
-    color: colors.mute,
-    textAlign: 'center',
-  },
-  navLabelActive: { color: colors.flame2 },
-  navRule: {
-    width: 22,
-    height: 2,
-    backgroundColor: 'transparent',
-    marginTop: 2,
-    borderRadius: 1,
-  },
-  navRuleActive: { backgroundColor: colors.flame },
 
   archPanel: {
     padding: spacing.lg,
@@ -617,13 +533,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-  },
-  indexNumber: {
-    fontFamily: 'monospace',
-    fontSize: 11,
-    color: colors.goldInk,
-    letterSpacing: 0.5,
-    textAlign: 'left',
   },
 
   toggleRow: {

@@ -70,7 +70,7 @@ export default function SettingsScreen() {
           />
         ))}
       </View>
-      <Text variant="caption" style={styles.themeNote}>
+      <Text variant="bodySm" style={styles.themeNote}>
         اختيار المظهر يعيد تحميل التطبيق لتطبيقه على كل الشاشات.
       </Text>
       <SectionTitle title="اللغة" hint="تُحفظ على هذا الجهاز فقط" />
@@ -137,7 +137,7 @@ export default function SettingsScreen() {
       />
 
       <InfoNote>
-        <Text variant="caption">
+        <Text variant="bodySm">
           تُحفظ هذه الإعدادات على هذا الجهاز فقط ولا تُرسل إلى أيّ خدمة. يمكنك دائماً
           استعمال تكبير المتصفّح وإعدادات النظام (حجم الخط، التباين، تقليل الحركة)، وهي
           تبقى فعّالة إلى جانب هذه الخيارات.
@@ -162,7 +162,7 @@ function Option({
     <View style={styles.option}>
       <View style={styles.optionText}>
         <Text variant="title">{label}</Text>
-        <Text variant="bodySm">{hint}</Text>
+        <Text variant="bodySm" style={styles.optionHint}>{hint}</Text>
       </View>
       <Chip label={active ? 'مفعّل' : 'متوقّف'} active={active} onPress={onPress} />
     </View>
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   themeNote: { marginTop: spacing.sm, marginBottom: spacing.md },
   noteCard: { marginTop: spacing.md, gap: spacing.xs, backgroundColor: colors.soft },
-  noteText: { lineHeight: 22 },
+  noteText: { fontSize: 15, lineHeight: 24 },
   optionsCard: { gap: spacing.lg },
   option: {
     flexDirection: 'row',
@@ -182,5 +182,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   optionText: { flex: 1, minWidth: 180, gap: 2 },
+  optionHint: { fontSize: 15, lineHeight: 23 },
   reset: { marginTop: spacing.lg },
 });

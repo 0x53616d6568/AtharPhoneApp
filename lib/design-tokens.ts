@@ -13,14 +13,12 @@
 import type { TextStyle } from 'react-native';
 
 export const lightColors = {
-  // Brand - the Tunisian flag red (Wikipedia colour scheme: #E70013,
-  // RGB 231-0-19; the alternate citation is #C8102E). flame2 is a deeper
-  // shade of the same red used for text on paper, because #E70013 on paper
-  // is 4.48:1 (below AA for small text); onFlame is the text/icon colour
-  // that sits on the red surface (white gives 4.75:1).
-  flame: '#e70013',
-  flame2: '#a8000f',
-  flameDark: '#7d000b',
+  // Brand red — exact #C8102E (RGB 200-16-46) in every palette and role.
+  // Measured: on paper 5.55:1 (AA for text), white on it 5.88:1. The flag
+  // graphic itself keeps the official #E70013, unmodified (TunisianFlag).
+  flame: '#c8102e',
+  flame2: '#c8102e',
+  flameDark: '#c8102e',
   onFlame: '#ffffff',
   gold: '#b58a61',
   goldInk: '#6f4c2e',
@@ -54,29 +52,30 @@ export const lightColors = {
 export type Palette = { [K in keyof typeof lightColors]: string };
 
 /**
- * Dark palette: the same paper archive at night. The flag red is lifted so it
- * keeps its contrast on a warm charcoal ground; success stays green and
- * corrections stay a separate brick red.
+ * Dark palette: warm charcoal grounds (never blue-black). The brand red
+ * stays exact #C8102E: white text on it is 5.88:1 (AA), and the red on
+ * the dark ground measures 3.12:1 (2.85:1 on panel) for icons/borders.
+ * Success stays green; corrections stay a separate brick red.
  */
 export const darkColors: Palette = {
-  flame: '#ef7a7e',
-  flame2: '#f2a0a3',
-  flameDark: '#c2353b',
-  onFlame: '#161812',
+  flame: '#c8102e',
+  flame2: '#c8102e',
+  flameDark: '#c8102e',
+  onFlame: '#ffffff',
   gold: '#c9a077',
   goldInk: '#dcb98c',
   goldSoft: '#3a2f23',
 
-  night: '#161812',
-  night2: '#1d2018',
-  ink: '#ece8dc',
-  ink2: '#cfcabc',
-  mute: '#a09b8d',
-  panel: '#212419',
-  bg: '#161812',
-  line: '#3b4032',
-  lineSoft: '#30352a',
-  soft: '#272b20',
+  night: '#171410',
+  night2: '#1e1a16',
+  ink: '#f0ebe2',
+  ink2: '#d8d2c4',
+  mute: '#a8a294',
+  panel: '#211d19',
+  bg: '#171410',
+  line: '#3d3831',
+  lineSoft: '#2f2b25',
+  soft: '#2b2721',
 
   ok: '#9cc3a7',
   warn: '#d8a878',
@@ -175,7 +174,7 @@ export const typography: Record<TextVariant, TextStyle> = {
   },
   title: {
     fontSize: fontSize.lg,
-    lineHeight: 28,
+    lineHeight: 30,
     fontWeight: '600',
     color: colors.ink,
     textAlign: 'right',
@@ -215,12 +214,21 @@ export const typography: Record<TextVariant, TextStyle> = {
   },
 };
 
-/** Flat surfaces: no elevation. Kept as empty presets for API compatibility. */
+/**
+ * Flat surfaces stay flat, with one exception: red-filled components
+ * (primary buttons, red medallions) carry a soft warm shadow. The diffuse
+ * edge takes the strain off the eye against pale grounds — like a deep-red
+ * pill button resting on paper. Tint is a darkened brand red, never grey.
+ */
 export const shadows = {
-  none: {},
-  sm: {},
-  md: {},
-} as const;
+  red: {
+    shadowColor: '#8f0a1e',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.28,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+};
 
 export const layout = {
   /** Horizontal page padding used by every screen. */

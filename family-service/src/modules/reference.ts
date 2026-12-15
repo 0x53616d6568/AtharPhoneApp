@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { and, eq, gt, isNull } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
-import { familyAccessRequests, familyMembers, familyReferenceCodes, familySessions } from '../db/schema.js';
+import { familyAccessRequests, familyMembers, familyReferenceCodes, familySessions, familyUnitMembers } from '../db/schema.js';
 import { bearerToken, hashToken } from '../lib/auth.js';
 import { ApiError } from '../lib/errors.js';
 import type { RateLimiter } from '../lib/rate-limit.js';
@@ -22,6 +22,7 @@ async function sessionMember(tx: FamilyTransaction, request: FastifyRequest) {
     id: familyMembers.id,
     status: familyMembers.status,
     requiresReference: familyMembers.requiresReference,
+    canCreateFamily: familyMembers.canCreateFamily,
     memorialPublicId: familyMembers.memorialPublicId,
   }).from(familyMembers).innerJoin(familySessions, eq(familySessions.memberId, familyMembers.id))
     .where(and(eq(familySessions.id, hashToken(token)), gt(familySessions.expiresAt, new Date())))
@@ -37,6 +38,10 @@ export function registerReferenceRoutes(app: FastifyInstance, db: AccountOptions
       if (member.status !== 'approved' || !member.memorialPublicId) {
         throw new ApiError('ACCESS_REQUIRED', 'An approved family account linked to a memorial is required.');
       }
+      // Families approve each relative. A direct code would skip that decision.
+      const [unit] = await tx.select({ id: familyUnitMembers.unitId }).from(familyUnitMembers)
+        .where(and(eq(familyUnitMembers.memberId, member.id), inArray(familyUnitMembers.status, ['pending', 'joined'])));
+      if (unit || member.canCreateFamily) throw new ApiError('CONFLICT', 'Use your family code instead.');
       if (!await limiter.consume('reference:issue:' + member.id, 12, 86400)) {
         throw new ApiError('rate_limited', 'Try again later.');
       }

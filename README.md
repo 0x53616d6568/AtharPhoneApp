@@ -323,6 +323,7 @@ review and is never machine-translated.
 - ✅ Public app: register, map, candle, testimonies, stats — shipped to `main`
 - ✅ Family space UI (demo adapter) + backend handoff docs
 - ✅ Family microservice Phase 1 (access gate, Drizzle schema, Neon database)
+- ✅ Imported family creators, join codes, approvals and family chat (live mode only)
 - ⏳ Microservice Phases 2–5 (snapshot/content, conversations, reports/admin,
   HTTP client replacing the demo adapter, hardening/launch) — see
   [`docs/backend/microservice-plan.md`](docs/backend/microservice-plan.md)

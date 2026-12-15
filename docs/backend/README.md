@@ -49,6 +49,8 @@ adapter can be replaced without touching the screens.
 6. **No end-to-end encryption claim.** Messages are protected in transit and at
    rest, but authorised moderators may access them when policy requires. The
    app copy says exactly this; the backend must not contradict it.
+   The family chat (one per family) is encrypted at rest with the server's key,
+   and no staff page or endpoint reads it.
 7. **Minimum data.** No ID documents, addresses or phone numbers are collected
    in the app flow. Relationship type plus an optional note is the request.
 8. **No AI training, no marketing.** Family content must never feed model

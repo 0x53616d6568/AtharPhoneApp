@@ -20,8 +20,9 @@ EXPO_PUBLIC_API_BASE=https://your-web-host.example/api/v1
 EXPO_PUBLIC_FAMILY_LIVE=true
 ```
 
-The web family space is available at `/ar/family`, `/fr/family`, and
-`/en/family`. Staff review requests at `/admin/family` using the existing
+Families use the mobile app only: the website's `/family` page points there.
+Administrators and editors import family creators on the website at
+`/admin/family/accounts`. Staff review requests at `/admin/family` using the existing
 administrator permission and session. Confirm the relationship through the
 Foundation's existing records or in person before approving it. Link a
 published archive record by its public identifier. Treat the submitted phone
@@ -43,13 +44,13 @@ Optional authenticator setup issues one-time recovery codes, and users can
 revoke their other sessions.
 
 Approved members can save private text, photos, voice recordings and videos from
-either client. Photos and audio can be up to 6 MiB. MP4 or MOV videos can be up
+the app. Photos and audio can be up to 6 MiB. MP4 or MOV videos can be up
 to 18 MB and two minutes. Voice files retain the first two minutes. ClamAV
 scans uploads before the service converts them to WebP, MP3 or MP4 and encrypts
 them. ClamAV must be reachable for uploads to succeed.
 
 Each family account gets 150 MB of successful file uploads in any rolling
-24-hour period. The budget uses the original file sizes from both clients.
+24-hour period. The budget uses the original file sizes.
 Deleting a memory does not refund its bytes. Tracking starts with uploads
 accepted after the quota migration.
 
@@ -60,7 +61,7 @@ stay outside the public archive.
 For assisted recovery, verify the member's identity and issue a code from the
 approved review in the staff panel. Give the code only to that member. It
 expires after 20 minutes and can be redeemed once from the mobile recovery
-screen or the website’s family recovery form. Redemption replaces the password and revokes existing sessions and
+screen. Redemption replaces the password and revokes existing sessions and
 authenticator enrollment. The member can enroll a new authenticator afterward.
 
 Private family community API for the Athar mobile app ("مساحة العائلات").
@@ -137,3 +138,56 @@ test/                      Vitest suites (state + routes)
 - Messages are not end-to-end encrypted; the product copy says so, and
   authorised moderation access is a documented policy, never silent.
 - No content is written to logs: ids, codes and timings only.
+
+## Family creators, codes and approvals
+
+Only accounts imported by the Foundation can create a family. Each one creates
+a single family, and each martyr has a single family. Everyone else registers
+as a visitor and asks to join with the family's code. The creator or a deputy
+accepts each request. Changing the code stops the old one at once.
+
+### Family chat
+
+Each family has one text chat, for approved members only. A new member sees
+messages from the moment they joined, and a removed member loses access at once.
+Members delete their own messages; the creator and deputies can delete any.
+Messages are encrypted with the server's key and no staff endpoint reads them.
+The app checks for new messages every five seconds while the chat is open.
+There are no push notifications, photos or voice messages.
+
+### Import the creators' file
+
+Staff normally upload the file on the website, where they can also pick the
+right martyr when several share a name. The command below does the same checks
+from a terminal. Start from `templates/founders.csv`, or use an `.xlsx` file with the same
+columns: `full_name`, `phone`, `email`, `martyr_name`, and optionally
+`martyr_id`. French and Arabic column names also work. Limit: 500 rows.
+
+```sh
+# FAMILY_STAFF_KEY, FAMILY_API_URL and ATHAR_API_URL must be set.
+npm run import:founders -- people.xlsx --actor 1                      # check only
+npm run import:founders -- people.xlsx --actor 1 --apply              # refuses if anything is wrong
+npm run import:founders -- people.xlsx --actor 1 --apply --continue   # skip unusable rows
+```
+
+| Row | Result |
+| --- | --- |
+| No name, or neither a valid phone nor a valid email | Skipped |
+| Phone or email already used in the file or by an account | Skipped |
+| Only a phone, or only an email | Created, with a warning |
+| Martyr missing, unknown, or several with that name | Created, but no family until `POST /internal/founders/memorial` links the martyr |
+
+Each account receives a 16-character activation code by SMS and email. It works
+once and expires after 14 days. The holder enters it in the app and chooses a
+password, so no password is ever sent. Staff can send a new code or get one to
+hand over with `POST /internal/founders/activation`.
+
+Messages stay queued until their channel is configured (see `.env.example`).
+The SMS sender is a generic HTTP call: adapt `src/lib/delivery.ts` to the
+provider's format.
+
+### Staff clients
+
+`POST /internal/founders/import` runs the same checks with `dryRun: true`, then
+requires `acceptIssues: true` to continue past problems. The service trusts the
+staff key, so the calling client must check the person's role (admin or editor).

@@ -15,7 +15,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx scripts/migrate.ts"
+    "db:migrate": "tsx scripts/migrate.ts",
+    "import:founders": "tsx scripts/import-founders.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.0.0",
@@ -23,15 +24,20 @@
     "drizzle-orm": "^0.44.0",
     "fastify": "^5.0.0",
     "file-type": "^21.3.4",
+    "nodemailer": "^10.6.7",
     "otpauth": "^9.4.1",
     "pg": "^8.13.0",
+    "read-excel-file": "^9.3.28",
     "sharp": "^0.34.5",
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^22.10.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.11.0",
     "drizzle-kit": "^0.31.0",
+    "fflate": "^0.8.4",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
     "vitest": "^3.0.0"

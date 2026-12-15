@@ -3,7 +3,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { and, desc, eq, gt, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { familyAccessRequests as requests, familyMembers as members, familySessions,
-  familyMemories, familyMemoryMedia, familyRecoveryGrants } from '../db/schema.js';
+  familyMemories, familyMemoryMedia, familyRecoveryGrants, familyUnitMembers } from '../db/schema.js';
 import { bearerToken, hashToken } from '../lib/auth.js';
 import { ApiError } from '../lib/errors.js';
 import { openField } from '../lib/private-fields.js';
@@ -111,7 +111,11 @@ export function registerStaffRoutes(app: FastifyInstance, db: AccountOptions['db
         memorialPublicId: status === 'approved' ? memorialPublicId : null,
         ...(status === 'approved' ? { relationship: row.relationshipType } : {}),
       }).where(eq(members.id, target.memberId));
-      if (status === 'revoked') await tx.delete(familySessions).where(eq(familySessions.memberId, target.memberId));
+      if (status === 'revoked') {
+        await tx.delete(familySessions).where(eq(familySessions.memberId, target.memberId));
+        await tx.update(familyUnitMembers).set({ status: 'removed', role: 'member', decidedAt: new Date() })
+          .where(eq(familyUnitMembers.memberId, target.memberId));
+      }
       await audit(tx, target.memberId, 'membership.' + status, actor);
     });
     return reply.code(204).send();

@@ -7,6 +7,7 @@
  * volume or invite enumeration.
  */
 
+import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
   boolean,
@@ -95,6 +96,11 @@ export const familyMembers = pgTable(
     loginKey: text('login_key').unique(),
     passwordHash: text('password_hash'),
     contactPhone: text('contact_phone'),
+    /** Second sign-in key for imported accounts that have both a phone and an email. */
+    emailKey: text('email_key').unique(),
+    contactEmail: text('contact_email'),
+    /** Granted only by a staff import: this account may create one family. */
+    canCreateFamily: boolean('can_create_family').notNull().default(false),
     memorialPublicId: text('memorial_public_id'),
     relationship: text('relationship').notNull().default(''),
     locale: text('locale').notNull().default('ar'),
@@ -115,6 +121,74 @@ export const familyReferenceCodes = pgTable('family_reference_codes', {
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   usedAt: timestamp('used_at', { withTimezone: true }),
 });
+
+/** One pending activation link per imported account. Only the token's hash is stored. */
+export const familyActivations = pgTable('family_activations', {
+  memberId: uuid('member_id').primaryKey().references(() => familyMembers.id, { onDelete: 'cascade' }),
+  tokenHash: text('token_hash').notNull().unique(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+});
+
+/** Outgoing activation messages. The payload is encrypted, and erased once handled. */
+export const familyDeliveries = pgTable('family_deliveries', {
+  id: uuid('id').primaryKey(),
+  memberId: uuid('member_id').notNull().references(() => familyMembers.id, { onDelete: 'cascade' }),
+  channel: text('channel').notNull(), // email | sms
+  payload: text('payload').notNull(),
+  status: text('status').notNull().default('queued'), // queued | sent | failed | expired
+  attempts: integer('attempts').notNull().default(0),
+  dueAt: timestamp('due_at', { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, t => [index('family_deliveries_due_idx').on(t.status, t.dueAt), index('family_deliveries_member_idx').on(t.memberId)]);
+
+/** Who imported what, without keeping the file or its contents. */
+export const familyImportBatches = pgTable('family_import_batches', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  actor: text('actor').notNull(),
+  fileHash: text('file_hash').notNull(),
+  total: integer('total').notNull(),
+  created: integer('created').notNull(),
+  skipped: integer('skipped').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One family per creator and per martyr. */
+export const familyUnits = pgTable('family_units', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: text('name').notNull(),
+  memorialPublicId: text('memorial_public_id').notNull().unique(),
+  creatorId: uuid('creator_id').notNull().unique().references(() => familyMembers.id, { onDelete: 'restrict' }),
+  /** Keyed digest for lookup, plus an encrypted copy so the creator can read the code again. */
+  codeHash: text('code_hash').notNull().unique(),
+  codeSealed: text('code_sealed').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const familyUnitMembers = pgTable('family_unit_members', {
+  unitId: uuid('unit_id').notNull().references(() => familyUnits.id, { onDelete: 'cascade' }),
+  memberId: uuid('member_id').notNull().references(() => familyMembers.id, { onDelete: 'cascade' }),
+  role: text('role').notNull().default('member'), // creator | deputy | member
+  status: text('status').notNull().default('pending'), // pending | joined | declined | removed
+  relationship: text('relationship').notNull(),
+  requestedAt: timestamp('requested_at', { withTimezone: true }).notNull().defaultNow(),
+  decidedAt: timestamp('decided_at', { withTimezone: true }),
+}, t => [
+  primaryKey({ columns: [t.unitId, t.memberId] }),
+  uniqueIndex('family_unit_members_one_family_idx').on(t.memberId).where(sql`${t.status} in ('pending', 'joined')`),
+]);
+
+/** Family chat. The body is encrypted, and deleting a message erases its row. */
+export const familyUnitMessages = pgTable('family_unit_messages', {
+  id: uuid('id').primaryKey(),
+  unitId: uuid('unit_id').notNull().references(() => familyUnits.id, { onDelete: 'cascade' }),
+  senderId: uuid('sender_id').notNull().references(() => familyMembers.id, { onDelete: 'cascade' }),
+  body: text('body').notNull(),
+  clientMessageId: uuid('client_message_id').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+}, t => [
+  uniqueIndex('family_unit_messages_client_idx').on(t.senderId, t.clientMessageId),
+  index('family_unit_messages_unit_idx').on(t.unitId, t.createdAt),
+]);
 
 export const familyMemories = pgTable('family_memories', {
   id: uuid('id').primaryKey().defaultRandom(),

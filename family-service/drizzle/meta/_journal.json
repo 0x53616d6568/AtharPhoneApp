@@ -57,6 +57,20 @@
       "when": 1797304284341,
       "tag": "0007_family_reference_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797307297900,
+      "tag": "0008_family_units",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797308924967,
+      "tag": "0009_family_chat",
+      "breakpoints": true
     }
   ]
 }

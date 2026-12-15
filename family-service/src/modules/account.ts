@@ -1,11 +1,11 @@
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { and, eq, gt, lt, ne, sql } from 'drizzle-orm';
+import { and, eq, gt, lt, ne, or, sql } from 'drizzle-orm';
 import { Secret, TOTP } from 'otpauth';
 import { z } from 'zod';
 import type { createDatabase } from '../db/client.js';
-import { familyAuditLog, familyFactors, familyMembers, familyRecoveryGrants, familySessions } from '../db/schema.js';
+import { familyActivations, familyAuditLog, familyDeliveries, familyFactors, familyMembers, familyRecoveryGrants, familySessions } from '../db/schema.js';
 import { bearerToken, hashToken, newToken } from '../lib/auth.js';
 import { ApiError } from '../lib/errors.js';
 import type { RateLimiter } from '../lib/rate-limit.js';
@@ -13,6 +13,11 @@ import { openField, phoneNumber, sealField } from '../lib/private-fields.js';
 import { registerStaffRoutes } from './staff.js';
 import { registerMemoryRoutes } from './memories.js';
 import { registerReferenceRoutes } from './reference.js';
+import { registerFounderRoutes } from './founders.js';
+import { registerFamilyRoutes } from './families.js';
+import { registerChatRoutes } from './chat.js';
+import { approveMembership } from './membership.js';
+import { typedCode } from '../lib/codes.js';
 
 export type AccountOptions = {
   db: ReturnType<typeof createDatabase>;
@@ -74,7 +79,12 @@ export function registerAccountRoutes(app: FastifyInstance, { db, authKey, ttlHo
   const ipLimit = (request: FastifyRequest, action: string, limit: number) =>
     take(action + ':ip:' + digest((process.env.FAMILY_TRUST_CADDY === 'true' &&
       request.headers['x-athar-client-ip']?.toString()) || request.ip), limit);
-  if (staffKey) registerStaffRoutes(app, db, authKey, staffKey, audit);
+  if (staffKey) {
+    registerStaffRoutes(app, db, authKey, staffKey, audit);
+    registerFounderRoutes(app, db, authKey, staffKey, audit, digest);
+  }
+  registerFamilyRoutes(app, db, authKey, limiter, audit, digest);
+  registerChatRoutes(app, db, authKey, limiter, audit);
   registerMemoryRoutes(app, db, authKey, limiter, audit);
   registerReferenceRoutes(app, db, limiter, audit);
   const activeSession = async (tx: FamilyTransaction, request: FastifyRequest) => {
@@ -152,13 +162,40 @@ export function registerAccountRoutes(app: FastifyInstance, { db, authKey, ttlHo
     return reply.code(202).send({ data: { accepted: true } });
   });
 
+  /** First sign-in of an imported account: the holder chooses the password, nobody sends one. */
+  app.post('/auth/activate', async (request, reply) => {
+    await ipLimit(request, 'activate', 20);
+    const input = z.object({ code: typedCode(16), password: z.string().min(15).max(128) })
+      .strict().safeParse(request.body);
+    if (!input.success) throw new ApiError('invalid_parameter', 'Enter the activation code and a password of at least 15 characters.');
+    const invalidCode = () => new ApiError('unauthorized', 'This activation code is invalid or expired.');
+    const live = and(eq(familyActivations.tokenHash, hashToken(input.data.code)), gt(familyActivations.expiresAt, new Date()));
+    const [candidate] = await db.select({ memberId: familyActivations.memberId }).from(familyActivations).where(live);
+    if (!candidate) throw invalidCode();
+    const passwordHash = await passwordHashFor(input.data.password);
+    await db.transaction(async tx => {
+      const [member] = await tx.select().from(familyMembers).where(eq(familyMembers.id, candidate.memberId)).for('update');
+      const [used] = await tx.delete(familyActivations).where(live).returning();
+      if (!member || !used || member.passwordHash || ['suspended','revoked'].includes(member.status)) throw invalidCode();
+      await tx.update(familyMembers).set({ passwordHash, updatedAt: new Date() }).where(eq(familyMembers.id, member.id));
+      await tx.delete(familyDeliveries).where(eq(familyDeliveries.memberId, member.id));
+      // Without a confirmed martyr the account stays under review until staff link one.
+      if (member.memorialPublicId) {
+        await approveMembership(tx, member.id, { memorialPublicId: member.memorialPublicId, relationship: 'relative' });
+      }
+      await audit(tx, member.id, 'account.activated');
+    });
+    return reply.code(204).send();
+  });
+
   app.post('/auth/login', async (request) => {
     await ipLimit(request, 'login', 45);
     const input = login.safeParse(request.body);
     if (!input.success) throw new ApiError('invalid_parameter', 'Invalid sign-in details.');
     const key = digest('phone' in input.data ? 'phone:' + input.data.phone : 'email:' + input.data.email.toLowerCase());
     await take('login:account:' + key, 10);
-    const [member] = await db.select().from(familyMembers).where(eq(familyMembers.loginKey, key)).limit(1);
+    const [member] = await db.select().from(familyMembers)
+      .where(or(eq(familyMembers.loginKey, key), eq(familyMembers.emailKey, key))).limit(1);
     const valid = await validPassword(input.data.password, member?.passwordHash);
     if (!member || !valid || ['suspended','revoked'].includes(member.status)) {
       if (member) await db.transaction(tx => audit(tx, member.id, 'account.login_failed'));

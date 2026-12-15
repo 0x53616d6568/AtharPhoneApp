@@ -1,13 +1,25 @@
 # Family Centre Management — admin onboarding & family invites
 
-Status: **critique + target plan** (no code yet).
+Status: **first version built**. The sections below are the earlier critique
+and target plan, kept for context.
 
-> **Decision (2026-12-15): no microservice.** The web backend
-> (`we-win-those`) owns the family community as a module — same Next.js
-> server, same Postgres database, website identity (revised D1). The
-> former [`microservice-plan.md`](microservice-plan.md) is superseded;
-> `family-service/` in this repo stays as the frozen reference
-> implementation to port (access logic + tests).
+> **Decision (2026-12-15): the separate family service is kept.** This
+> replaces the "no microservice" note of the same day. `family-service/` holds
+> every family account, family and message in its own database, and runs on
+> the same server as the website.
+>
+> - **Staff work on the website.** Administrators and editors import family
+>   creators at `/admin/family/accounts`. The app has no staff screens.
+> - **Families work in the app.** The website's `/family` page only points there.
+> - **Visitors can browse both.**
+>
+> Where the built version differs from the plan below: families join with one
+> reusable, replaceable 8-character code instead of single-use invites, and the
+> creator or a deputy approves each request instead of the institution. How it
+> works is described in
+> [`family-service/README.md`](../../family-service/README.md#family-creators-codes-and-approvals).
+> Not built: paper welcome letter, phone OTP, required deputy, membership in
+> several families.
 
 The existing access states (`pending_review`, `needs_information`,
 `approved`, …) and the app's promises ("manual review, never automatic")

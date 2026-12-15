@@ -1,6 +1,7 @@
 import { buildApp } from './app.js';
 import { createDatabase, createPool } from './db/client.js';
 import { loadEnv } from './env.js';
+import { startDeliveries, transportsFromEnv } from './lib/delivery.js';
 import { postgresRateLimiter } from './lib/rate-limit.js';
 import { DrizzleAccessRepository } from './modules/access/drizzle-repository.js';
 
@@ -27,11 +28,15 @@ const app = await buildApp({
   logger: true,
 });
 
+const stopDeliveries = startDeliveries(db, authKey, transportsFromEnv(process.env),
+  () => app.log.error('Activation delivery failed'));
+
 await app.listen({ host: env.HOST, port: env.PORT });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, () => {
     void (async () => {
+      stopDeliveries();
       await app.close();
       await pool.end();
       process.exit(0);

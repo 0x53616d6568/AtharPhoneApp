@@ -37,7 +37,7 @@ import {
   type TextVariant,
 } from '../../lib/design-tokens';
 import { commonT } from '../../lib/strings';
-import { useLocale } from '../../lib/locale';
+import { startAlign, useLocale } from '../../lib/locale';
 import { useA11y } from '../../lib/a11y';
 import { FONTS, resolveFont } from '../../lib/fonts';
 import { translate } from '../../lib/translate';
@@ -80,7 +80,7 @@ export function Text({ children, variant = 'body', style, ...rest }: TextProps) 
   // and monospaced identifiers, which stay LTR.
   const requested = flat?.textAlign;
   const textAlign =
-    requested === 'center' ? 'center' : isMono ? 'left' : rtl ? 'right' : 'left';
+    requested === 'center' ? 'center' : isMono ? 'left' : startAlign(rtl);
 
   // "Always underline links": only text that actually acts as a link.
   const actsAsLink =

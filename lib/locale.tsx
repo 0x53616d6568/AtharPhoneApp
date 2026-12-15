@@ -56,3 +56,11 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
 export function useLocale(): LocaleValue {
   return useContext(LocaleContext);
 }
+
+/**
+ * Alignment at the start of a line. Phones flip `left` and `right` inside a
+ * right-to-left layout, so `left` already means the right edge for Arabic
+ * there. The web does not flip them.
+ */
+export const startAlign = (rtl: boolean): 'left' | 'right' =>
+  Platform.OS === 'web' && rtl ? 'right' : 'left';

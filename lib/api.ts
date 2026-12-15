@@ -47,6 +47,11 @@ export class ApiError extends Error {
 
 const DEFAULT_TIMEOUT_MS = 15000;
 
+const HTTP_MESSAGES: Record<number, string> = {
+  404: 'هذه الصفحة غير موجودة أو لم تعد منشورة.',
+  429: 'طلبات كثيرة في وقت قصير. انتظر قليلاً ثم أعد المحاولة.',
+};
+
 function buildQuery(params: Record<string, string | number | undefined>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -88,9 +93,10 @@ async function request<T>(path: string, timeoutMs: number = DEFAULT_TIMEOUT_MS):
   }
 
   if (!response.ok) {
-    const body = payload as { error?: { code?: string; message?: string } } | null;
+    // The server explains errors to developers in English; people read ours.
+    const body = payload as { error?: { code?: string } } | null;
     throw new ApiError(
-      body?.error?.message ?? `خطأ من الخادم (${response.status}).`,
+      HTTP_MESSAGES[response.status] ?? 'حدث خطأ في الخادم. أعد المحاولة بعد قليل.',
       'http',
       response.status,
       body?.error?.code ?? null,

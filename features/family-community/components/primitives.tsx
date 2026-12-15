@@ -36,7 +36,7 @@ import {
 } from '../../../lib/design-tokens';
 import { FONTS, resolveFont } from '../../../lib/fonts';
 import { useA11y } from '../../../lib/a11y';
-import { useLocale } from '../../../lib/locale';
+import { startAlign, useLocale } from '../../../lib/locale';
 import { translate } from '../../../lib/translate';
 import { DEMO_MODE } from '../mock';
 import { useFamily } from '../FamilyProvider';
@@ -75,7 +75,7 @@ export function UserText({
           fontFamily: isDisplay
             ? resolveFont(true, base.fontWeight)
             : resolveFont(false, base.fontWeight),
-          textAlign: rtl ? 'right' : 'left',
+          textAlign: startAlign(rtl),
           writingDirection: 'auto',
         },
         style,
@@ -482,7 +482,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     color: colors.onFlame,
-    textAlign: 'right',
     lineHeight: 17,
   },
   headerTitle: {
@@ -491,14 +490,12 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontFamily: FONTS.display,
     color: colors.onFlame,
-    textAlign: 'right',
   },
   headerSubtitle: {
     fontSize: 16,
     lineHeight: 25,
     color: colors.onFlame,
     opacity: 0.95,
-    textAlign: 'right',
     marginTop: 2,
   },
 

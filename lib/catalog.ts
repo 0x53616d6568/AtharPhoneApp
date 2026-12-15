@@ -350,6 +350,18 @@ export const CATALOG: Record<string, { fr: string; en: string }> = {
     fr: 'Impossible de joindre le réseau. Vérifiez votre connexion.',
     en: 'Could not reach the network. Check your connection.',
   },
+  'حدث خطأ في الخادم. أعد المحاولة بعد قليل.': {
+    fr: 'Le serveur a rencontré une erreur. Réessayez dans un instant.',
+    en: 'The server had a problem. Try again in a moment.',
+  },
+  'هذه الصفحة غير موجودة أو لم تعد منشورة.': {
+    fr: "Cette page n'existe pas ou n'est plus publiée.",
+    en: 'This page does not exist or is no longer published.',
+  },
+  'طلبات كثيرة في وقت قصير. انتظر قليلاً ثم أعد المحاولة.': {
+    fr: 'Trop de demandes en peu de temps. Patientez un peu puis réessayez.',
+    en: 'Too many requests in a short time. Wait a little, then try again.',
+  },
   'تعذّر البحث.': { fr: 'La recherche a échoué.', en: 'The search failed.' },
   'تعذّر تحميل المحتوى': { fr: 'Impossible de charger le contenu', en: 'Could not load the content' },
   'تُعرض النتائج الأولى فقط.': { fr: 'Seuls les premiers résultats sont affichés.', en: 'Only the first results are shown.' },

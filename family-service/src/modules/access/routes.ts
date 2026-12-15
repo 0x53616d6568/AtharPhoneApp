@@ -6,7 +6,7 @@ import type { RateLimiter } from '../../lib/rate-limit.js';
 import type { AccessRepository } from './repository.js';
 import { resolveAccessState, type SessionMember } from './state.js';
 
-const relationshipType = z.enum([
+export const relationshipType = z.enum([
   'mother',
   'father',
   'sibling',
@@ -19,6 +19,7 @@ const relationshipType = z.enum([
 
 const requestBody = z.object({
   relationshipType,
+  memorialPublicId: z.string().trim().regex(/^[A-Za-z0-9-]{1,32}$/).optional(),
   note: z.string().trim().max(1000).optional(),
 });
 
@@ -76,6 +77,7 @@ export function registerAccessRoutes(app: FastifyInstance, deps: AccessDeps): vo
   /** Creates the member's single open join request. */
   app.post('/access/request', async (req, reply) => {
     const member = await requireMember(req);
+    if (member.requiresReference) throw new ApiError('ACCESS_REQUIRED', 'A family reference code is required.');
     await limit(member.id, 'access-request', 3, 86_400);
 
     if (member.status === 'approved') {
@@ -97,6 +99,7 @@ export function registerAccessRoutes(app: FastifyInstance, deps: AccessDeps): vo
   /** Answers a clarification request and returns the request to review. */
   app.post('/access/information', async (req, reply) => {
     const member = await requireMember(req);
+    if (member.requiresReference) throw new ApiError('ACCESS_REQUIRED', 'A family reference code is required.');
     await limit(member.id, 'access-information', 5, 86_400);
 
     const open = await deps.repo.openRequest(member.id);

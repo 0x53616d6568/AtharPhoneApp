@@ -34,7 +34,10 @@
             "backgroundColor": "#161812"
           }
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-audio",
+      "expo-video"
     ]
   }
 }

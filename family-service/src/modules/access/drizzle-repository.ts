@@ -3,6 +3,7 @@ import { randomInt } from 'node:crypto';
 import type { Database } from '../../db/client.js';
 import { familyAccessRequests, familyMembers, familySessions } from '../../db/schema.js';
 import type { AccessRepository, RequestInput } from './repository.js';
+import { ApiError } from '../../lib/errors.js';
 import type { RequestRecord, RequestStatus, SessionMember } from './state.js';
 
 const OPEN_STATUSES: RequestStatus[] = ['pending_review', 'needs_information'];
@@ -18,6 +19,8 @@ export class DrizzleAccessRepository implements AccessRepository {
         relationship: familyMembers.relationship,
         status: familyMembers.status,
         verifiedAt: familyMembers.verifiedAt,
+        memorialPublicId: familyMembers.memorialPublicId,
+        requiresReference: familyMembers.requiresReference,
       })
       .from(familySessions)
       .innerJoin(familyMembers, eq(familyMembers.id, familySessions.memberId))
@@ -31,6 +34,8 @@ export class DrizzleAccessRepository implements AccessRepository {
       relationship: row.relationship,
       status: row.status,
       verifiedAt: row.verifiedAt,
+      memorialPublicId: row.memorialPublicId,
+      requiresReference: row.requiresReference,
     };
   }
 
@@ -60,38 +65,57 @@ export class DrizzleAccessRepository implements AccessRepository {
   }
 
   async createRequest(memberId: string, input: RequestInput): Promise<RequestRecord> {
-    const rows = await this.db
-      .insert(familyAccessRequests)
-      .values({
+    return this.db.transaction(async tx => {
+      const [member] = await tx.select({ status: familyMembers.status }).from(familyMembers)
+        .where(eq(familyMembers.id, memberId)).for('update');
+      if (!member || member.status === 'suspended' || member.status === 'revoked') {
+        throw new ApiError('MEMBERSHIP_SUSPENDED', 'Membership is not active.');
+      }
+      const [open] = await tx.select({ id: familyAccessRequests.id }).from(familyAccessRequests)
+        .where(and(eq(familyAccessRequests.memberId, memberId), inArray(familyAccessRequests.status, OPEN_STATUSES))).limit(1);
+      if (open || member.status === 'approved') throw new ApiError('CONFLICT', 'An access request is not available.');
+      const [row] = await tx.insert(familyAccessRequests).values({
         memberId,
         relationshipType: input.relationshipType,
+        memorialPublicId: input.memorialPublicId,
         note: input.note ?? '',
         reference: newReference(),
-      })
-      .returning();
-    const row = rows[0];
-    if (!row) throw new Error('insert returned no row');
-    return toRecord(row);
+      }).returning();
+      if (!row) throw new Error('insert returned no row');
+      return toRecord(row);
+    });
   }
 
   async updateRequest(requestId: string, input: RequestInput): Promise<RequestRecord> {
-    const rows = await this.db
-      .update(familyAccessRequests)
-      .set({
-        relationshipType: input.relationshipType,
-        note: input.note ?? '',
-        status: 'pending_review',
-        updatedAt: new Date(),
-      })
-      .where(eq(familyAccessRequests.id, requestId))
-      .returning();
-    const row = rows[0];
-    if (!row) throw new Error('request not found');
-    await this.db
-      .update(familyMembers)
-      .set({ status: 'pending_review', updatedAt: new Date() })
-      .where(eq(familyMembers.id, row.memberId));
-    return toRecord(row);
+    return this.db.transaction(async tx => {
+      const [request] = await tx.select({ memberId: familyAccessRequests.memberId }).from(familyAccessRequests)
+        .where(eq(familyAccessRequests.id, requestId));
+      if (!request) throw new ApiError('CONFLICT', 'No clarification was requested.');
+      const [member] = await tx.select({ status: familyMembers.status }).from(familyMembers)
+        .where(eq(familyMembers.id, request.memberId)).for('update');
+      if (!member || member.status === 'suspended' || member.status === 'revoked') {
+        throw new ApiError('MEMBERSHIP_SUSPENDED', 'Membership is not active.');
+      }
+      if (member.status === 'approved') throw new ApiError('CONFLICT', 'Membership is already approved.');
+      const rows = await tx
+        .update(familyAccessRequests)
+        .set({
+          relationshipType: input.relationshipType,
+          memorialPublicId: input.memorialPublicId,
+          note: input.note ?? '',
+          status: 'pending_review',
+          updatedAt: new Date(),
+        })
+        .where(and(eq(familyAccessRequests.id, requestId), eq(familyAccessRequests.status, 'needs_information')))
+        .returning();
+      const row = rows[0];
+      if (!row) throw new ApiError('CONFLICT', 'No clarification was requested.');
+      await tx
+        .update(familyMembers)
+        .set({ status: 'pending_review', updatedAt: new Date() })
+        .where(eq(familyMembers.id, row.memberId));
+      return toRecord(row);
+    });
   }
 }
 
@@ -109,6 +133,7 @@ function toRecord(row: typeof familyAccessRequests.$inferSelect): RequestRecord 
     memberId: row.memberId,
     status: asRequestStatus(row.status),
     relationshipType: row.relationshipType,
+    memorialPublicId: row.memorialPublicId,
     note: row.note,
     reference: row.reference,
     reviewerNote: row.reviewerNote,

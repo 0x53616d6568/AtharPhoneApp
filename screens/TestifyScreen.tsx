@@ -1,7 +1,5 @@
 /**
- * Testimony — consent, scope and a draft you can prepare on the phone.
- * Official submission happens on the website: the public API is read-only,
- * so nothing here pretends to send a testimony to the register.
+ * Public text testimony form with the official web upload form for other media.
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -23,6 +21,7 @@ import {
 import { InfoNote } from '../components/rows';
 import { colors, radius, spacing } from '../lib/design-tokens';
 import { SITE_BASE } from '../lib/api';
+import { publicWrite } from '../lib/public-write';
 import { storage } from '../lib/storage';
 import { scopeLabel } from '../lib/strings';
 import { useLocale } from '../lib/locale';
@@ -42,6 +41,11 @@ type Draft = {
 
 const DRAFT_KEY = 'testimony-draft';
 const SCOPES: Scope[] = ['public', 'researchers', 'archive'];
+const RELATIONS = {
+  mother: ['الأم','Mère','Mother'], father: ['الأب','Père','Father'], sibling: ['أخ أو أخت','Frère ou sœur','Sibling'],
+  spouse: ['الزوج أو الزوجة','Conjoint','Spouse'], child: ['ابن أو ابنة','Enfant','Child'],
+  relative: ['قريب','Proche','Relative'], friend: ['صديق','Ami','Friend'], other: ['صلة أخرى','Autre lien','Other'],
+} as const;
 
 export default function TestifyScreen() {
   const navigation = useAppNavigation();
@@ -51,7 +55,13 @@ export default function TestifyScreen() {
   const [martyrName, setMartyrName] = useState(route.params?.martyrName ?? '');
   const [text, setText] = useState('');
   const [relation, setRelation] = useState('');
-  const [scope, setScope] = useState<Scope>('public');
+  const [scope, setScope] = useState<Scope>('archive');
+  const [name, setName] = useState('');
+  const [contact, setContact] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [trackingCode, setTrackingCode] = useState('');
+  const [notice, setNotice] = useState('');
+  const t = (ar: string, fr: string, en: string) => ({ ar, fr, en })[locale];
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
 
@@ -88,33 +98,55 @@ export default function TestifyScreen() {
     await Share.share({ message: lines.join('\n') });
   }, [martyrName, relation, scope, text]);
 
-  const canSave = text.trim().length > 0 && consent;
+  const canSend = consent && text.trim().length >= 10 && name.trim().length >= 2 && contact.trim().length >= 5 &&
+    (martyrName.trim().length >= 3 || !!route.params?.martyrId) && Object.hasOwn(RELATIONS, relation);
+  async function submit() {
+    if (!canSend || busy || trackingCode) return;
+    setNotice('');
+    setBusy(true);
+    try {
+      const body = new FormData();
+      const fields = { kind: 'text', martyrId: route.params?.martyrId ?? '', martyrNameHint: martyrName,
+        body: text, authorName: name, contact, relation, consent: 'yes', scope, locale };
+      for (const [key, value] of Object.entries(fields)) body.append(key, value);
+      const result = await publicWrite<{ ok: boolean; trackingCode: string }>('/api/testimonies', body);
+      if (!result.ok || !result.trackingCode) throw Error('submission');
+      setTrackingCode(result.trackingCode);
+      setContact('');
+      setText('');
+      setConsent(false);
+      await storage.remove(DRAFT_KEY);
+      setSavedAt(null);
+    } catch {
+      setNotice(t('تعذّر تأكيد الإرسال. تحقّق من البيانات والاتصال.', 'Envoi non confirmé. Vérifiez les informations et la connexion.', 'Submission could not be confirmed. Check your details and connection.'));
+    } finally { setBusy(false); }
+  }
 
   return (
     <Screen
       header={
         <PageHeader
           title="شارك شهادة"
-          eyebrow="للعائلات"
+          eyebrow={t('السجل العام', 'Registre public', 'Public register')}
           onBack={() => navigation.goBack()}
         />
       }
     >
       <Text variant="body" style={styles.lede}>
-        إن كنت من عائلة الشهيد أو من أقاربه، يمكنك تحضير شهادتك هنا ثم إرسالها عبر النموذج
-        الرسمي. لا يُنشر أيّ نصّ قبل مراجعة المؤسسة وموافقتك الصريحة.
+        {t('يمكنك إرسال شهادة مكتوبة. تراجع المؤسسة الشهادة وتحترم نطاق موافقتك.',
+          'Vous pouvez envoyer un témoignage écrit. La Fondation le vérifie et respecte votre choix de diffusion.',
+          'You can send a written testimony. The Foundation reviews it and respects your sharing choice.')}
       </Text>
 
       <Card style={styles.noticeCard}>
         <View style={styles.noticeHead}>
           <Icon name="info" size={16} color={colors.flame2} />
           <Text variant="title" style={styles.noticeTitle}>
-            الإرسال يتم على الموقع
+            {t('إضافة صور أو تسجيلات', 'Ajouter des photos ou des enregistrements', 'Add photos or recordings')}
           </Text>
         </View>
         <Text variant="bodySm" style={styles.noticeBody}>
-          واجهة أثر المفتوحة للقراءة فقط، ولا تستقبل شهادات. حضّر النصّ هنا، ثم أرسله من
-          النموذج الرسمي ليحصل على رمز تتبّع.
+          {t('استخدم النموذج الرسمي للصور والصوت والفيديو والمستندات.', 'Utilisez le formulaire officiel pour les photos, sons, vidéos et documents.', 'Use the official form for photos, audio, video, and documents.')}
         </Text>
         <Button
           label="فتح النموذج الرسمي"
@@ -136,12 +168,12 @@ export default function TestifyScreen() {
           help={route.params?.martyrId ? `الرقم: ${route.params.martyrId}` : undefined}
         />
 
-        <Field
-          label="صلتك بالشهيد"
-          value={relation}
-          onChangeText={setRelation}
-          placeholder="الأم، الأب، الأخ، الصديق…"
-        />
+        <Field label={t('اسمك','Votre nom','Your name')} value={name} onChangeText={setName} maxLength={120} />
+        <Field label={t('رقم هاتف أو بريد للتواصل','Votre téléphone ou e-mail','Phone or email for contact')}
+          value={contact} onChangeText={setContact} maxLength={160} autoCapitalize="none" />
+        <Text>{t('صلتك بالشهيد','Votre lien avec le martyr','Your relationship')}</Text>
+        <View style={styles.scopeRow}>{Object.entries(RELATIONS).map(([key, label]) =>
+          <Chip key={key} label={t(label[0], label[1], label[2])} active={relation === key} onPress={() => setRelation(key)}/>)}</View>
 
         <Field
           label="نصّ الشهادة"
@@ -197,8 +229,9 @@ export default function TestifyScreen() {
           إقرار الموافقة
         </Text>
         <Text variant="bodySm" style={styles.consentText}>
-          أُقرّ بأنّني من عائلة الشهيد أو من أقاربه، وأوافق صراحةً على أن تحفظ مؤسسة فداء هذه
-          الشهادة وتستعملها في حدود النطاق المختار. وأعلم أنّ لي أن أسحب موافقتي في أيّ وقت.
+          {t('أوافق على أن تحفظ مؤسسة فداء هذه الشهادة وتستعملها ضمن النطاق المختار. يمكنني سحب الموافقة.',
+            'J’accepte la conservation et l’utilisation du témoignage dans le cadre choisi. Je peux retirer mon consentement.',
+            'I agree that Fondation Fidaa may retain and use this testimony within the selected scope. I can withdraw my consent.')}
         </Text>
         <Button
           label={consent ? '✓ تمّ الإقرار' : 'أُقرّ بذلك'}
@@ -208,17 +241,21 @@ export default function TestifyScreen() {
         />
         {!consent && text.trim().length > 0 ? (
           <Text variant="caption" style={styles.consentHint}>
-            الإقرار ضروري قبل حفظ المسوّدة.
+            {t('الموافقة مطلوبة قبل الإرسال.', 'Le consentement est requis avant l’envoi.', 'Consent is required before submission.')}
           </Text>
         ) : null}
       </Card>
+      {trackingCode ? <Card><Text>{t('تم الاستلام. احفظ رمز التتبّع.', 'Témoignage reçu. Conservez le code de suivi.', 'Testimony received. Save your tracking code.')}</Text>
+        <Text selectable>{trackingCode}</Text></Card> :
+        <Button label={t('إرسال الشهادة المكتوبة', 'Envoyer le témoignage écrit', 'Submit written testimony')}
+          disabled={!canSend || busy} onPress={() => void submit()} />}
+      {!!notice && <Text accessibilityRole="alert">{notice}</Text>}
 
       <Button
         label="متابعة شهادة"
         variant="ghost"
         fullWidth
         onPress={() => navigation.navigate('Track')}
-        disabled={!canSave}
         style={styles.trackButton}
       />
 

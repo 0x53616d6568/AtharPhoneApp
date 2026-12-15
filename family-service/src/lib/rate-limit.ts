@@ -19,21 +19,27 @@ export const allowAll: RateLimiter = {
 export function postgresRateLimiter(pool: Pool): RateLimiter {
   return {
     async consume(key, limit, windowSeconds) {
-      const { rows } = await pool.query<{ n: number }>(
-        `with window_hits as (
-           select id from family_rate_hits
-           where bucket = $1 and at > now() - ($2 || ' seconds')::interval
-         ), _cleanup as (
-           delete from family_rate_hits
-           where bucket = $1 and at <= now() - ($2 || ' seconds')::interval
-         ), _hit as (
-           insert into family_rate_hits (bucket) values ($1) returning id
-         )
-         select count(*)::int as n from window_hits`,
-        [key, String(windowSeconds)],
-      );
-      const used = rows[0]?.n ?? 0;
-      return used < limit;
+      const connection = await pool.connect();
+      try {
+        await connection.query('begin');
+        await connection.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [key]);
+        await connection.query(
+          "delete from family_rate_hits where bucket = $1 and at <= now() - ($2::int * interval '1 second')",
+          [key, windowSeconds],
+        );
+        const { rowCount } = await connection.query(
+          `insert into family_rate_hits (bucket) select $1
+           where (select count(*) from family_rate_hits where bucket = $1) < $2`,
+          [key, limit],
+        );
+        await connection.query('commit');
+        return rowCount === 1;
+      } catch (error) {
+        await connection.query('rollback');
+        throw error;
+      } finally {
+        connection.release();
+      }
     },
   };
 }

@@ -13,6 +13,8 @@ export type ErrorCode =
   | 'CONFLICT'
   | 'VALIDATION'
   | 'rate_limited'
+  | 'daily_upload_limit'
+  | 'service_unavailable'
   | 'server_error';
 
 const STATUS: Record<ErrorCode, number> = {
@@ -24,6 +26,8 @@ const STATUS: Record<ErrorCode, number> = {
   CONFLICT: 409,
   VALIDATION: 422,
   rate_limited: 429,
+  daily_upload_limit: 429,
+  service_unavailable: 503,
   server_error: 500,
 };
 

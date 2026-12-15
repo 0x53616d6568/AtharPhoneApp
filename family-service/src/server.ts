@@ -11,10 +11,16 @@ if (!env.DATABASE_URL) {
 
 const pool = createPool(env.DATABASE_URL);
 const db = createDatabase(pool);
+const authKey = process.env.FAMILY_AUTH_KEY;
+if (!authKey || !/^[a-f0-9]{64}$/i.test(authKey)) {
+  throw new Error('FAMILY_AUTH_KEY must be 32 random bytes encoded as hex.');
+}
 
 const app = await buildApp({
   repo: new DrizzleAccessRepository(db),
   limiter: postgresRateLimiter(pool),
+  accounts: { db, authKey, ttlHours: Math.min(env.SESSION_TTL_HOURS, 8),
+    ...(process.env.FAMILY_STAFF_KEY ? { staffKey: process.env.FAMILY_STAFF_KEY } : {}) },
   corsOrigins: env.CORS_ORIGINS.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),

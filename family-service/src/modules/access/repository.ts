@@ -2,6 +2,7 @@ import type { RequestRecord, SessionMember } from './state.js';
 
 export type RequestInput = {
   relationshipType: string;
+  memorialPublicId?: string | undefined;
   note?: string | undefined;
 };
 

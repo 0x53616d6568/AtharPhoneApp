@@ -37,7 +37,7 @@ export type MartyrSummary = {
 };
 
 export type GalleryItem = {
-  kind: 'photo' | 'document';
+  kind: 'portrait' | 'photo' | 'document';
   url: string | null;
   caption: { ar: string };
 };
@@ -60,6 +60,9 @@ export type MartyrMemorialRef = {
 export type MartyrDetail = MartyrSummary & {
   first_name: { ar: string | null; fr: string | null };
   last_name: { ar: string | null; fr: string | null };
+  /** Absent from servers and cached records older than these fields. */
+  father_name?: Bilingual;
+  official_number?: number | null;
   birth_place: { ar: string | null; fr: string | null };
   coordinates: Coordinates | null;
   biography: Trilingual;

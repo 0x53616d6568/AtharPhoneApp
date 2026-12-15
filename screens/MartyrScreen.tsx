@@ -48,6 +48,8 @@ export default function MartyrScreen() {
   const martyr = resource.data;
   const displayName = martyr ? localized(martyr.name, locale) : route.params.name ?? '';
   const biography = martyr ? localized(martyr.biography, locale) : '';
+  const portrait = martyr?.gallery.find((item) => item.kind === 'portrait' && item.url);
+  const gallery = martyr?.gallery.filter((item) => item !== portrait) ?? [];
   const canShowFrench = !!martyr && locale === 'ar' && !!martyr.biography.fr;
 
   const onShare = async () => {
@@ -88,6 +90,14 @@ export default function MartyrScreen() {
 
           {/* ------------------------------------------------------ identity */}
           <Card style={styles.identityCard}>
+            {portrait?.url ? (
+              <Image
+                source={{ uri: portrait.url }}
+                style={styles.portrait}
+                resizeMode="cover"
+                accessibilityLabel={displayName}
+              />
+            ) : null}
             <Text variant="h2" style={styles.name}>
               {localized(martyr.name, locale)}
             </Text>
@@ -109,11 +119,17 @@ export default function MartyrScreen() {
             </View>
 
             <Divider />
+            {martyr.father_name?.ar ? (
+              <KeyValue label="اسم الأب" value={localized(martyr.father_name, locale)} />
+            ) : null}
+            {martyr.official_number ? (
+              <KeyValue label="الترتيب بالقائمة الرسمية" value={String(martyr.official_number)} />
+            ) : null}
             <KeyValue label="الميلاد" value={`${formatDate(martyr.birth_date, locale)}`} />
             {martyr.birth_place?.ar ? (
               <KeyValue label="مكان الميلاد" value={localized(martyr.birth_place, locale)} />
             ) : null}
-            <KeyValue label="الاستشهاد" value={formatDate(martyr.death_date, locale)} />
+            <KeyValue label="تاريخ الاستشهاد" value={formatDate(martyr.death_date, locale)} />
             {martyr.death_place?.ar ? (
               <KeyValue label="مكان الاستشهاد" value={localized(martyr.death_place, locale)} />
             ) : null}
@@ -169,10 +185,10 @@ export default function MartyrScreen() {
           ) : null}
 
           {/* -------------------------------------------------------- gallery */}
-          {martyr.gallery.length > 0 ? (
+          {gallery.length > 0 ? (
             <>
-              <SectionTitle title="الصور والوثائق" hint={translate('{n} عنصراً', locale, { n: martyr.gallery.length })} />
-              <Gallery images={martyr.gallery} />
+              <SectionTitle title="الصور والوثائق" hint={translate('{n} عنصراً', locale, { n: gallery.length })} />
+              <Gallery images={gallery} />
             </>
           ) : null}
 
@@ -323,6 +339,7 @@ function GalleryItem({
 
 const styles = StyleSheet.create({
   identityCard: { gap: spacing.xs },
+  portrait: { width: 120, height: 146, alignSelf: 'center', borderRadius: radius.md, marginBottom: spacing.sm },
   name: { textAlign: 'right' },
   latinName: { textAlign: 'right', color: colors.mute, letterSpacing: 0.3 },
   badgeRow: {

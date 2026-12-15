@@ -199,7 +199,21 @@ through Windows Firewall on the private network, or use `npx expo start --tunnel
 npx expo start --web
 ```
 
-### Family microservice (Phase 1: access gate)
+### Android APK
+
+```powershell
+$env:EXPO_PUBLIC_API_BASE = "https://your-site.example/api/v1"
+$env:EXPO_PUBLIC_FAMILY_LIVE = "true"     # leave unset for the on-device family demo
+npx expo prebuild --platform android
+cd android; .\gradlew.bat assembleRelease
+```
+
+Needs the Android SDK and a JDK. The file is written to
+`android/app/build/outputs/apk/release/app-release.apk`. Both variables are fixed
+at build time. The generated project signs with the **debug key**: good for a
+demonstration, not for a store release. `android/` is generated and not committed.
+
+### Family microservice
 
 ```powershell
 cd family-service
@@ -207,12 +221,13 @@ Copy-Item .env.example .env   # set DATABASE_URL (Neon), PORT defaults to 4310
 npm install
 npm run db:migrate            # apply Drizzle migrations
 npm run dev                   # or: npm run build && npm start
-npm test                      # vitest suite
+npm test                      # no database needed
 ```
 
-A `Dockerfile` and `docker-compose.yml` are included. Endpoints, data model and
-the phased plan (snapshot/content → conversations → reports/admin → hardening)
-are documented in [`docs/backend/`](docs/backend/README.md).
+Set `FAMILY_AUTH_KEY` (`openssl rand -hex 32`) as well: accounts need it. To run the
+service with the website, use the website's `docker-compose.family.yml`. See
+[`family-service/README.md`](family-service/README.md); the original design is in
+[`docs/backend/`](docs/backend/README.md).
 
 ### Checks
 
@@ -250,13 +265,20 @@ Public website API:
 
 Set a different backend with `EXPO_PUBLIC_API_BASE` (Expo inlines it at build time).
 
-Family microservice (`family-service/`, Phase 1 implemented):
+Family microservice (`family-service/`, under `/api/family/v1`):
 
 | Endpoint | Use |
 | --- | --- |
 | `GET /access` | resolve the caller's server-side access state |
 | `POST /access/request` | submit a join request |
 | `POST /access/information` | supply requested missing information |
+| `POST /auth/register`, `/auth/activate`, `/auth/login`, `/auth/logout`, `/auth/recover` | accounts and sessions |
+| `POST /auth/mfa/setup`, `/auth/mfa/confirm`, `/auth/sessions/revoke-others` | optional second factor, other sessions |
+| `GET`/`POST /family`, `POST /family/code`, `/family/join`, `/family/requests`, `/family/members` | create a family, join code, approvals, members |
+| `GET`/`POST /family/messages`, `POST /family/messages/delete` | family chat |
+| `GET`/`POST /memories`, `POST /memories/media`, `/memories/:id/share`, `DELETE /memories/:id` | private memories and sharing with the Foundation |
+
+Routes under `/internal` serve the website's staff pages only and need the staff key.
 
 Access states are server-resolved: `not_authenticated`, `not_started`,
 `pending_review`, `needs_information`, `approved`, `rejected`, `suspended`,
@@ -349,15 +371,15 @@ review and is never machine-translated.
 
 - ✅ Public app: register, map, candle, testimonies, stats — shipped to `main`
 - ✅ Family space UI (demo adapter) + backend handoff docs
-- ✅ Family microservice Phase 1 (access gate, Drizzle schema, Neon database)
+- ✅ Family microservice: accounts, activation, optional second factor, private memories
 - ✅ Public candles, testimonies with files, tracking, QR scanner, memory walk
 - ✅ Imported family creators, join codes, approvals and family chat (live mode only)
-- ⏳ Microservice Phases 2–5 (snapshot/content, conversations, reports/admin,
-  HTTP client replacing the demo adapter, hardening/launch) — see
-  [`docs/backend/microservice-plan.md`](docs/backend/microservice-plan.md)
-  (open decisions D1–D7 recorded there)
-- ⏳ Physical-device, TalkBack/VoiceOver, push-notification and PWA-offline
-  verification
+- ✅ Portrait, father's name and official list number on the martyr record
+- ⏳ Community groups, posts, direct messages and reports: demo only, no server routes yet
+- ⏳ Public demo site: still on an older version, so the newest record fields do not
+  appear until it is redeployed
+- ⏳ Store-signed builds, SMS and push notifications, several files per testimony
+- ⏳ Physical-device and TalkBack/VoiceOver verification
 
 ---
 

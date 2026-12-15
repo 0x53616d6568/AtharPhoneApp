@@ -75,16 +75,18 @@ data model and security requirements are in
 
 ## Status
 
-Early scaffold. Implemented:
+Implemented:
 
-- environment validation, error envelope, bearer-token helpers, DB rate limiter
-- the complete family database schema (Drizzle)
-- access endpoints: `GET /access`, `POST /access/request`,
-  `POST /access/information`
-- unit and route tests that run without a database
+- accounts: registration, activation codes, sign-in, optional second factor,
+  assisted recovery, session revocation
+- access requests and staff review
+- families: creation by imported creators, join codes, approvals, members, chat
+- private memories with encrypted photo, voice and video files
+- staff routes under `/internal`, hash-chained audit log, database rate limits
 
-Next: snapshot/content, conversations, reports and the staff admin API
-(see the phases in `../docs/backend/microservice-plan.md`).
+The schema also holds tables for community groups, posts, direct messages and
+reports. They have no routes yet: the app shows those screens in demo mode only
+(see `../docs/backend/microservice-plan.md`).
 
 ## Requirements
 
@@ -96,7 +98,7 @@ Next: snapshot/content, conversations, reports and the staff admin API
 ```bash
 cd family-service
 npm install
-cp .env.example .env      # fill DATABASE_URL
+cp .env.example .env      # fill DATABASE_URL and FAMILY_AUTH_KEY
 npm run db:generate      # after changing src/db/schema.ts
 node --env-file=.env --import tsx scripts/migrate.ts
 npm run dev
@@ -124,7 +126,7 @@ src/
   env.ts                   validated environment
   db/                      Drizzle schema and client
   lib/                     errors, auth helpers, rate limiter
-  modules/access/          state resolution, repository, routes
+  modules/                 access, accounts, families, chat, memories, staff routes
 scripts/migrate.ts         migration runner
 test/                      Vitest suites (state + routes)
 ```

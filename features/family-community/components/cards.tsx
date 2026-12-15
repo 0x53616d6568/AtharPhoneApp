@@ -332,7 +332,7 @@ export function MessageBubble({
         <Pressable
           onPress={onRetry}
           accessibilityRole="button"
-          accessibilityLabel="إعادة محاولة إرسال الرسالة"
+          accessibilityLabel={translate('إعادة محاولة إرسال الرسالة', locale)}
           style={({ pressed }) => [styles.retry, pressed && styles.pressed]}
         >
           <Icon name="send" size={13} color={colors.err} />

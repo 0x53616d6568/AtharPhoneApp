@@ -1,12 +1,14 @@
 /**
- * Public text testimony form with the official web upload form for other media.
+ * Public testimony form: written text, photo, audio, video or document. The
+ * website's form remains available for recording on the spot and larger videos.
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Linking, Share, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
+import * as DocumentPicker from 'expo-document-picker';
+import { File } from 'expo-file-system';
 import {
-  Badge,
   Button,
   Card,
   Chip,
@@ -19,12 +21,13 @@ import {
   Text,
 } from '../components/ui';
 import { InfoNote } from '../components/rows';
-import { colors, radius, spacing } from '../lib/design-tokens';
+import { colors, spacing } from '../lib/design-tokens';
 import { SITE_BASE } from '../lib/api';
-import { publicWrite } from '../lib/public-write';
+import { publicWrite, WriteError } from '../lib/public-write';
 import { storage } from '../lib/storage';
-import { scopeLabel } from '../lib/strings';
+import { relationLabel, scopeLabel } from '../lib/strings';
 import { useLocale } from '../lib/locale';
+import { translate } from '../lib/translate';
 import { formatShortDate } from '../lib/format';
 import { useAppNavigation, type RootStackParamList } from '../navigation/types';
 
@@ -39,8 +42,40 @@ type Draft = {
   savedAt: string;
 };
 
+const MB = 1024 * 1024;
+/** Accepted files and sizes: the server checks both again. Its video limit is higher; a phone sends less. */
+const KINDS = {
+  text: { label: 'نصّ مكتوب' },
+  photo: { label: 'صورة', types: ['image/jpeg', 'image/png', 'image/webp'], max: 12 * MB },
+  audio: { label: 'تسجيل صوتي', types: ['audio/*'], max: 40 * MB },
+  video: { label: 'فيديو', types: ['video/mp4', 'video/quicktime', 'video/webm'], max: 60 * MB },
+  document: { label: 'وثيقة', types: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], max: 15 * MB },
+} satisfies Record<string, { label: string; types?: string[]; max?: number }>;
+type Kind = keyof typeof KINDS;
+/** A recording needs a written text beside it, for people who cannot hear it. */
+const needsText = (kind: Kind) => kind === 'text' || kind === 'audio' || kind === 'video';
+const isKind = (key: string): key is Kind => key in KINDS;
+
+/** Removes the app's own copy of a picked file; the original is never touched. */
+function dropCopy(file: File | null) {
+  try {
+    if (file?.exists) file.delete();
+  } catch {
+    // The system empties the cache folder by itself.
+  }
+}
+
 const DRAFT_KEY = 'testimony-draft';
 const SCOPES: Scope[] = ['public', 'researchers', 'archive'];
+/** What the visitor can do about a refusal, by the server's reason. */
+const REFUSALS: Record<string, string> = {
+  too_large: 'الملفّ كبير جداً. اختر ملفّاً أصغر أو استعمل النموذج على الموقع.',
+  type: 'هذا النوع من الملفّات غير مقبول.',
+  corrupt: 'الملفّ تالف أو غير قابل للقراءة.',
+  infected: 'رفض الفحص الأمني هذا الملفّ.',
+  scanner_unavailable: 'فحص الملفّات متوقّف الآن. أعد المحاولة لاحقاً، أو أرسل نصّاً مكتوباً.',
+  rate: 'أرسلت عدّة شهادات اليوم. أعد المحاولة غداً.',
+};
 const RELATIONS = {
   mother: ['الأم','Mère','Mother'], father: ['الأب','Père','Father'], sibling: ['أخ أو أخت','Frère ou sœur','Sibling'],
   spouse: ['الزوج أو الزوجة','Conjoint','Spouse'], child: ['ابن أو ابنة','Enfant','Child'],
@@ -55,6 +90,8 @@ export default function TestifyScreen() {
   const [martyrName, setMartyrName] = useState(route.params?.martyrName ?? '');
   const [text, setText] = useState('');
   const [relation, setRelation] = useState('');
+  const [kind, setKind] = useState<Kind>('text');
+  const [picked, setPicked] = useState<{ file: File; name: string } | null>(null);
   const [scope, setScope] = useState<Scope>('archive');
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
@@ -88,17 +125,47 @@ export default function TestifyScreen() {
 
   const shareDraft = useCallback(async () => {
     const lines = [
-      'مسوّدة شهادة — منصّة أثر',
-      martyrName.trim() ? `الشهيد: ${martyrName.trim()}` : '',
-      relation.trim() ? `صلة القريب: ${relation.trim()}` : '',
-      `نطاق الموافقة: ${scopeLabel(locale, scope)}`,
+      translate('مسوّدة شهادة — منصّة أثر', locale),
+      martyrName.trim() ? translate('الشهيد: {name}', locale, { name: martyrName.trim() }) : '',
+      relation ? translate('صلة القريب: {relation}', locale, { relation: relationLabel(locale, relation) }) : '',
+      translate('نطاق الموافقة: {scope}', locale, { scope: scopeLabel(locale, scope) }),
       '',
       text.trim(),
     ].filter(Boolean);
     await Share.share({ message: lines.join('\n') });
-  }, [martyrName, relation, scope, text]);
+  }, [locale, martyrName, relation, scope, text]);
 
-  const canSend = consent && text.trim().length >= 10 && name.trim().length >= 2 && contact.trim().length >= 5 &&
+  function chooseKind(next: Kind) {
+    if (next === kind) return;
+    dropCopy(picked?.file ?? null);
+    setPicked(null);
+    setNotice('');
+    setKind(next);
+  }
+
+  async function pickFile() {
+    const rule = KINDS[kind];
+    if (!('types' in rule)) return;
+    setNotice('');
+    try {
+      const selection = await DocumentPicker.getDocumentAsync({ type: rule.types, copyToCacheDirectory: true });
+      const asset = selection.assets?.[0];
+      if (!asset) return;
+      const file = new File(asset.uri);
+      if (!file.size || file.size > rule.max) {
+        dropCopy(file);
+        setNotice(translate('الملفّ فارغ أو أكبر من {n} ميغابايت. يمكنك استعمال النموذج على الموقع.', locale, { n: rule.max / MB }));
+        return;
+      }
+      dropCopy(picked?.file ?? null);
+      setPicked({ file, name: asset.name });
+    } catch {
+      setNotice(translate('تعذّر فتح هذا الملفّ. جرّب ملفّاً آخر.', locale));
+    }
+  }
+
+  const textReady = !needsText(kind) || text.trim().length >= 10;
+  const canSend = consent && textReady && (kind === 'text' || picked !== null) && name.trim().length >= 2 && contact.trim().length >= 5 &&
     (martyrName.trim().length >= 3 || !!route.params?.martyrId) && Object.hasOwn(RELATIONS, relation);
   async function submit() {
     if (!canSend || busy || trackingCode) return;
@@ -106,19 +173,22 @@ export default function TestifyScreen() {
     setBusy(true);
     try {
       const body = new FormData();
-      const fields = { kind: 'text', martyrId: route.params?.martyrId ?? '', martyrNameHint: martyrName,
+      const fields = { kind, martyrId: route.params?.martyrId ?? '', martyrNameHint: martyrName,
         body: text, authorName: name, contact, relation, consent: 'yes', scope, locale };
       for (const [key, value] of Object.entries(fields)) body.append(key, value);
-      const result = await publicWrite<{ ok: boolean; trackingCode: string }>('/api/testimonies', body);
+      const result = await publicWrite<{ ok: boolean; trackingCode: string }>('/api/testimonies', body, picked?.file);
       if (!result.ok || !result.trackingCode) throw Error('submission');
       setTrackingCode(result.trackingCode);
+      dropCopy(picked?.file ?? null);
+      setPicked(null);
       setContact('');
       setText('');
       setConsent(false);
       await storage.remove(DRAFT_KEY);
       setSavedAt(null);
-    } catch {
-      setNotice(t('تعذّر تأكيد الإرسال. تحقّق من البيانات والاتصال.', 'Envoi non confirmé. Vérifiez les informations et la connexion.', 'Submission could not be confirmed. Check your details and connection.'));
+    } catch (caught) {
+      const reason = caught instanceof WriteError ? REFUSALS[caught.code ?? ''] ?? (caught.status === 413 ? REFUSALS.too_large : undefined) : undefined;
+      setNotice(reason ? translate(reason, locale) : t('تعذّر تأكيد الإرسال. تحقّق من البيانات والاتصال.', 'Envoi non confirmé. Vérifiez les informations et la connexion.', 'Submission could not be confirmed. Check your details and connection.'));
     } finally { setBusy(false); }
   }
 
@@ -133,20 +203,20 @@ export default function TestifyScreen() {
       }
     >
       <Text variant="body" style={styles.lede}>
-        {t('يمكنك إرسال شهادة مكتوبة. تراجع المؤسسة الشهادة وتحترم نطاق موافقتك.',
-          'Vous pouvez envoyer un témoignage écrit. La Fondation le vérifie et respecte votre choix de diffusion.',
-          'You can send a written testimony. The Foundation reviews it and respects your sharing choice.')}
+        {t('يمكنك إرسال شهادة مكتوبة أو صورة أو تسجيل أو وثيقة. تراجع المؤسسة الشهادة وتحترم نطاق موافقتك.',
+          'Vous pouvez envoyer un texte, une photo, un enregistrement ou un document. La Fondation le vérifie et respecte votre choix de diffusion.',
+          'You can send a text, a photo, a recording or a document. The Foundation reviews it and respects your sharing choice.')}
       </Text>
 
       <Card style={styles.noticeCard}>
         <View style={styles.noticeHead}>
           <Icon name="info" size={16} color={colors.flame2} />
           <Text variant="title" style={styles.noticeTitle}>
-            {t('إضافة صور أو تسجيلات', 'Ajouter des photos ou des enregistrements', 'Add photos or recordings')}
+            {t('تسجيل مباشر أو فيديو كبير', 'Enregistrer sur place ou grande vidéo', 'Record on the spot or large video')}
           </Text>
         </View>
         <Text variant="bodySm" style={styles.noticeBody}>
-          {t('استخدم النموذج الرسمي للصور والصوت والفيديو والمستندات.', 'Utilisez le formulaire officiel pour les photos, sons, vidéos et documents.', 'Use the official form for photos, audio, video, and documents.')}
+          {t('يتيح النموذج على الموقع تسجيل صوتك مباشرة وإرسال فيديو أكبر من 60 ميغابايت.', 'Le formulaire du site permet d’enregistrer votre voix et d’envoyer une vidéo de plus de 60 Mo.', 'The website form lets you record your voice and send a video larger than 60 MB.')}
         </Text>
         <Button
           label="فتح النموذج الرسمي"
@@ -165,7 +235,7 @@ export default function TestifyScreen() {
           value={martyrName}
           onChangeText={setMartyrName}
           placeholder="الاسم كما في السجل"
-          help={route.params?.martyrId ? `الرقم: ${route.params.martyrId}` : undefined}
+          help={route.params?.martyrId ? translate('الرقم: {id}', locale, { id: route.params.martyrId }) : undefined}
         />
 
         <Field label={t('اسمك','Votre nom','Your name')} value={name} onChangeText={setName} maxLength={120} />
@@ -174,6 +244,35 @@ export default function TestifyScreen() {
         <Text>{t('صلتك بالشهيد','Votre lien avec le martyr','Your relationship')}</Text>
         <View style={styles.scopeRow}>{Object.entries(RELATIONS).map(([key, label]) =>
           <Chip key={key} label={t(label[0], label[1], label[2])} active={relation === key} onPress={() => setRelation(key)}/>)}</View>
+
+        <Text variant="label">نوع الشهادة</Text>
+        <View style={styles.scopeRow}>
+          {Object.entries(KINDS).map(([key, rule]) =>
+            isKind(key) ? (
+              <Chip key={key} label={rule.label} active={kind === key} onPress={() => chooseKind(key)} />
+            ) : null,
+          )}
+        </View>
+        {kind !== 'text' ? (
+          <View style={styles.file}>
+            <Button
+              label={picked ? 'تغيير الملفّ' : 'اختيار ملفّ'}
+              icon="attach"
+              variant="outline"
+              fullWidth
+              disabled={busy}
+              onPress={() => void pickFile()}
+            />
+            <Text variant="caption">
+              {picked
+                ? picked.name
+                : translate('الحجم الأقصى: {n} ميغابايت', locale, { n: KINDS[kind].max / MB })}
+            </Text>
+            {kind !== 'photo' && kind !== 'document' ? (
+              <Text variant="caption">اكتب أدناه ما يُقال في التسجيل، ليقرأه من لا يسمع.</Text>
+            ) : null}
+          </View>
+        ) : null}
 
         <Field
           label="نصّ الشهادة"
@@ -189,7 +288,7 @@ export default function TestifyScreen() {
 
         {savedAt ? (
           <Text variant="caption" style={styles.savedLine}>
-            آخر حفظ: {formatShortDate(savedAt)}
+            {translate('آخر حفظ: {date}', locale, { date: formatShortDate(savedAt) })}
           </Text>
         ) : null}
 
@@ -247,8 +346,8 @@ export default function TestifyScreen() {
       </Card>
       {trackingCode ? <Card><Text>{t('تم الاستلام. احفظ رمز التتبّع.', 'Témoignage reçu. Conservez le code de suivi.', 'Testimony received. Save your tracking code.')}</Text>
         <Text selectable>{trackingCode}</Text></Card> :
-        <Button label={t('إرسال الشهادة المكتوبة', 'Envoyer le témoignage écrit', 'Submit written testimony')}
-          disabled={!canSend || busy} onPress={() => void submit()} />}
+        <Button label={t('إرسال الشهادة', 'Envoyer le témoignage', 'Submit testimony')}
+          loading={busy} disabled={!canSend} onPress={() => void submit()} />}
       {!!notice && <Text accessibilityRole="alert">{notice}</Text>}
 
       <Button
@@ -289,6 +388,7 @@ const styles = StyleSheet.create({
 
   formCard: { gap: spacing.sm },
   textArea: { minHeight: 130, textAlignVertical: 'top' },
+  file: { gap: spacing.xs },
   savedLine: { color: colors.ok },
   draftActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   draftButton: { flex: 1 },

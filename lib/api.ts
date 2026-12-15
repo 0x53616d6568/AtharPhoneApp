@@ -68,7 +68,7 @@ async function request<T>(path: string, timeoutMs: number = DEFAULT_TIMEOUT_MS):
       headers: { Accept: 'application/json' },
       signal: controller.signal,
     });
-  } catch (error) {
+  } catch {
     if (controller.signal.aborted) {
       throw new ApiError('انتهت مهلة الاتصال بالخادم.', 'timeout');
     }

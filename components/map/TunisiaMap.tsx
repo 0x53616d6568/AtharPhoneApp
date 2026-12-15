@@ -36,6 +36,8 @@ export type MartyrPoint = {
   id: string;
   nameAr: string;
   nameFr: string;
+  regionCode: string | null;
+  deathDate: string | null;
   regionAr: string;
   regionFr: string;
   latitude: number;
@@ -108,6 +110,32 @@ function clusterMartyrs(
   });
 }
 
+const clusterSize = (members: number) => Math.min(38, 24 + Math.sqrt(members) * 3);
+
+/**
+ * Memorials keep their coordinates unless they would hide a count: those are
+ * set around the edge of the circle they fall on, evenly spaced.
+ */
+function placeMemorials(memorials: MemorialPoint[], clusters: Cluster[], width: number, height: number) {
+  const taken = new Map<Cluster, number>();
+  return memorials.map((memorial) => {
+    const p = projectIn(memorial.longitude, memorial.latitude, width, height);
+    const hidden = clusters.find(
+      (c) => c.kind === 'group' && Math.hypot(c.x - p.x, c.y - p.y) < clusterSize(c.members.length) / 2 + 6,
+    );
+    if (!hidden || hidden.kind !== 'group') return { memorial, ...p };
+    const rank = taken.get(hidden) ?? 0;
+    taken.set(hidden, rank + 1);
+    const angle = -Math.PI / 4 + (rank * Math.PI) / 2;
+    const distance = clusterSize(hidden.members.length) / 2 + 9;
+    return {
+      memorial,
+      x: hidden.x + Math.cos(angle) * distance,
+      y: hidden.y + Math.sin(angle) * distance,
+    };
+  });
+}
+
 export function TunisiaMap({
   regions,
   martyrs,
@@ -139,6 +167,10 @@ export function TunisiaMap({
     () => clusterMartyrs(martyrs, width, height),
     [martyrs, width, height],
   );
+  const places = useMemo(
+    () => placeMemorials(memorials, clusters, width, height),
+    [memorials, clusters, width, height],
+  );
   const ring = selectedRegion
     ? project(selectedRegion.longitude, selectedRegion.latitude)
     : null;
@@ -148,12 +180,9 @@ export function TunisiaMap({
   const labels = useMemo(() => {
     if (!showLabels) return [];
     const labelHeight = 12;
-    const boxes: Array<{ x: number; y: number; w: number; h: number }> = [];
+    const boxes: { x: number; y: number; w: number; h: number }[] = [];
     for (const cluster of clusters) boxes.push({ x: cluster.x - 13, y: cluster.y - 13, w: 26, h: 26 });
-    for (const memorial of memorials) {
-      const p = projectIn(memorial.longitude, memorial.latitude, width, height);
-      boxes.push({ x: p.x - 8, y: p.y - 8, w: 16, h: 16 });
-    }
+    for (const p of places) boxes.push({ x: p.x - 8, y: p.y - 8, w: 16, h: 16 });
     if (ring) boxes.push({ x: ring.x - 15, y: ring.y - 15, w: 30, h: 30 });
 
     const overlaps = (
@@ -161,7 +190,7 @@ export function TunisiaMap({
       b: { x: number; y: number; w: number; h: number },
     ) => a.x < b.x + b.w + 5 && a.x + a.w + 5 > b.x && a.y < b.y + b.h + 5 && a.y + a.h + 5 > b.y;
 
-    const placed: Array<{
+    const placed: {
       name: string;
       x: number;
       y: number;
@@ -169,7 +198,7 @@ export function TunisiaMap({
       anchorX: number;
       anchorY: number;
       major: boolean;
-    }> = [];
+    }[] = [];
     for (const region of [...regions].sort((a, b) => b.count - a.count)) {
       const p = projectIn(region.longitude, region.latitude, width, height);
       // Two tiers: the best-recorded governorates are larger and heavier, the
@@ -178,7 +207,7 @@ export function TunisiaMap({
       const fontSize = major ? 10 : 9;
       const w = Math.min(84, Math.max(22, region.name.length * fontSize * 0.54 + 3));
       const side = p.x < width / 2 ? -1 : 1;
-      const candidates: Array<{ x: number; y: number }> = [];
+      const candidates: { x: number; y: number }[] = [];
       for (const distance of [11, 21, 33, 45, 57]) {
         for (const dy of [0, -12, 12, -24, 24, -36, 36]) {
           candidates.push({ x: p.x + side * distance, y: p.y + dy });
@@ -210,7 +239,7 @@ export function TunisiaMap({
     }
     return placed;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [regions, memorials, clusters, width, height, showLabels, ring?.x, ring?.y]);
+  }, [regions, places, clusters, width, height, showLabels, ring?.x, ring?.y]);
 
   const nameOf = (martyr: MartyrPoint) =>
     locale === 'ar' ? martyr.nameAr : martyr.nameFr || martyr.nameAr;
@@ -257,7 +286,7 @@ export function TunisiaMap({
         {/* martyr lights, grouped by proximity */}
         {clusters.map((cluster) => {
           if (cluster.kind === 'group') {
-            const size = Math.min(38, 24 + Math.sqrt(cluster.members.length) * 3);
+            const size = clusterSize(cluster.members.length);
             return (
               <View
                 key={`group-${cluster.members[0].id}-${cluster.members.length}`}
@@ -316,13 +345,12 @@ export function TunisiaMap({
           );
         })}
 
-        {/* memorials keep their exact coordinates */}
-        {memorials.map((memorial) => {
-          const p = project(memorial.longitude, memorial.latitude);
+        {/* memorials, moved only when they would cover a count */}
+        {places.map(({ memorial, x, y }) => {
           return (
             <View
               key={`memorial-${memorial.slug}`}
-              style={[styles.anchor, { left: p.x, top: p.y }]}
+              style={[styles.anchor, { left: x, top: y }]}
             >
               <Pressable
                 accessibilityRole="button"

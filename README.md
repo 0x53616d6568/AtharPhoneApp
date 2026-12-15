@@ -9,7 +9,7 @@ Tunisian revolution (17 December 2010 → 14 January 2011).
 - **النسخة التجريبية:** كل الأسماء والسير والشهادات وهميّة (`is_demo: true`).
 
 The repository also contains the private **family community** ("مساحة العائلات") —
-UI-first, running on a clearly-marked demo adapter — and its backend microservice
+on-device demo by default, real accounts when live mode is on — and its backend microservice
 in [`family-service/`](family-service/README.md), with the full backend handoff in
 [`docs/backend/`](docs/backend/README.md).
 
@@ -25,15 +25,17 @@ display titles, flag-red brand colour, and code-drawn artwork throughout
 | --- | --- | --- |
 | الرئيسية | `HomeScreen` | Flag masthead + mission, one search action, live totals, ways in (incl. مساحة العائلات), the Chabbi poem, first days of the revolution |
 | السجل | `RegisterScreen` | Search by name / governorate / date range / place, sorting, pagination; martyr cards carry a jasmine garland between the data and the entry arrow |
-| الخريطة | `MapScreen` | Clickable Tunisia graphic: real martyr coordinates grouped into counted clusters, expandable name lists, memorial diamonds, per-region list |
-| شمعة | `CandleScreen` | Light a memorial candle (kept on the device) under a Tunisian arch with a jasmine crown; share the message |
+| الخريطة | `MapScreen` | Clickable Tunisia graphic: real martyr coordinates grouped into counted clusters, expandable name lists, memorial diamonds, date filter, per-region list, link to the detailed OpenStreetMap map |
+| شمعة | `CandleScreen` | Light a candle in the public register (reviewed before its message shows) or keep one on the device; share the message |
 | المزيد | `MoreScreen` | Every secondary destination + local data controls |
 | ملفّ الشهيد | `MartyrScreen` | Identity, dates, biography (AR/FR), gallery, testimonies, linked memorials, record hash |
 | النصب التذكارية | `MonumentsScreen` | Memorials filtered by governorate |
+| السير في الذاكرة | `WalkScreen` | Visit route through the nearest memorials, from the visitor's position or a governorate; can be kept offline |
+| مسح رمز النصب | `ScanScreen` | Reads the QR code of a memorial plaque, or a typed code |
 | نصب تذكاري | `MonumentScreen` | Photo, story, coordinates, directions, the names it honours |
 | الخط الزمني | `TimelineScreen` | The 29 days, each linking to that day's records |
-| شارك شهادة | `TestifyScreen` | Consent, three scopes, a draft kept on the phone + link to the official form |
-| متابعة شهادة | `TrackScreen` | What a tracking code is, the four statuses, withdrawal |
+| شارك شهادة | `TestifyScreen` | Text, photo, audio, video or document, with consent and three scopes; a draft kept on the phone |
+| متابعة شهادة | `TrackScreen` | Status of a testimony by its code, and withdrawal of consent |
 | اسأل الأثر | `AskScreen` | Free-text search over the verified register, example queries |
 | إحصائيات | `StatsScreen` | Totals, by governorate, by day (bar chart), by age band |
 | البيانات المفتوحة | `DevelopersScreen` | Endpoints, OpenAPI, downloadable exports, citation, licence |
@@ -44,24 +46,40 @@ display titles, flag-red brand colour, and code-drawn artwork throughout
 
 ### Honest scope
 
-The public API is **read-only** (`GET` only). The website's candle lighting,
-testimony submission and tracking are Next.js server actions with no public REST
-equivalent, so the app does not pretend otherwise:
+Reading goes through the website's open API (`GET`). Writing goes through three
+public endpoints of the same site, over HTTPS only:
 
-- **Candles** are stored on the device (`AsyncStorage`) and can be shared; the app
-  shows the register-wide candle count but never claims to have written to it.
-- **Testimony** is prepared as a local draft (with explicit consent + scope) and
-  submitted through the official web form, which issues the tracking code.
-- **Track** validates the code format, remembers it on the device, and opens the
-  official tracking page.
-- **Ask** sends the query straight to `/martyrs` — answers are real records,
-  never generated prose. Compound natural-language questions are linked to the site.
-- **Family space is UI-first / demo.** It runs behind `DEMO_MODE`
-  (`features/family-community/mock.ts`, on-device storage only) and never fakes
-  verified access, sent messages, or uploads. The public gate reveals no member
-  names, posts, groups, counts, or previews, and access is always decided
-  server-side. The production backend is the separate family microservice
-  (see §5); an HTTP client replacing the demo adapter is still to come.
+- **Candles** (`POST /api/candles`): a public candle waits for review before its
+  message is shown. A candle can also stay on the device only.
+- **Testimony** (`POST /api/testimonies`): text, photo (12 MB), audio (40 MB),
+  video (60 MB from the phone) or document (15 MB). The server checks the real
+  file type, scans it and strips photo location data. Recording on the spot and
+  larger videos use the website form.
+- **Track** (`POST /api/testimonies/status`): status and withdrawal of consent.
+- **Ask** sends the query straight to `/martyrs`: answers are real records,
+  never generated prose.
+- **Family space** has two modes. By default it is a demo kept on the device
+  (`features/family-community/mock.ts`). With `EXPO_PUBLIC_FAMILY_LIVE=true` it
+  uses real accounts through the website: activation code, family creation, join
+  code, approvals, memories and chat. Access is always decided by the server.
+
+Not done: several files in one testimony, push notifications, SMS delivery.
+
+### Links and QR codes
+
+Plaques carry `https://<site>/q/{code}`. The scanner opens only addresses of the
+register's own site and refuses any other. `athar://m/ATH-0001`,
+`athar://monuments/{slug}` and `athar://q/{code}` open the same screens.
+Opening the site's `https://` links directly in the app needs the store signing
+certificate published on the site (`assetlinks.json`, `apple-app-site-association`),
+so it comes with the first signed build.
+
+### Permissions
+
+| Permission | Why | When |
+| --- | --- | --- |
+| Camera | read a plaque's QR code; no picture is taken | on the scan screen |
+| Location | order the nearest memorials; computed on the phone, never sent | on request, once, in the memory walk |
 
 ---
 
@@ -72,6 +90,8 @@ equivalent, so the app does not pretend otherwise:
 - **React Navigation 7** — native-stack + bottom-tabs
 - **AsyncStorage 2.2** for cache and drafts
 - **expo-status-bar**, **expo-constants**, **expo-linking**, **expo-splash-screen**
+- **expo-camera** (QR codes), **expo-location** (memory walk),
+  **expo-document-picker** + **expo-file-system** (testimony files)
 - **@expo/vector-icons** (outlined Ionicons) for every icon
 - **react-native-svg** for the code-drawn map, flag, candle vigil and jasmine
   artwork — no stock imagery, no generated people
@@ -86,7 +106,7 @@ equivalent, so the app does not pretend otherwise:
   PostgreSQL (Neon), its own database (`athar_family`), separate deployment —
   the public website API is unchanged. See [`docs/backend/microservice-plan.md`](docs/backend/microservice-plan.md).
 
-> Note: `sudo-prompt` is a transitive requirement of `@expo/package-manager`; keep it.
+Every library, font and image is listed with its licence in [`CREDITS.md`](CREDITS.md).
 
 ---
 
@@ -121,6 +141,10 @@ athar-mobile/
 │   ├── design-tokens.ts       # colours, spacing, radii, type scale, layout
 │   ├── catalog.ts             # Source-string translation catalog (AR/FR/EN)
 │   ├── format.ts              # Arabic dates, numbers, age, haversine, hashes
+│   ├── links.ts               # Accepted links and QR codes
+│   ├── walk.ts                # Memory walk route
+│   ├── date-input.ts          # Typed dates and periods
+│   ├── public-write.ts        # POST client: candles, testimonies, tracking
 │   ├── storage.ts             # AsyncStorage wrapper + timestamped cache
 │   └── strings.ts             # nav labels, app copy, relation/scope labels
 ├── family-service/            # Private family microservice (Fastify + Drizzle)
@@ -156,7 +180,6 @@ stale-cache states without duplicating logic.
 ### Install
 
 ```powershell
-cd "D:\athar phone app\athar-mobile"
 npm install
 ```
 
@@ -194,7 +217,9 @@ are documented in [`docs/backend/`](docs/backend/README.md).
 ### Checks
 
 ```powershell
-npx tsc --noEmit                      # type check (app)
+npm run typecheck
+npm run lint
+npm test                              # links, dates, walk, translations
 npx expo export --platform web        # production web bundle
 npx expo install --check              # dependency versions vs SDK 58
 cd family-service; npm run typecheck; npm test
@@ -209,7 +234,7 @@ cd family-service; npm run typecheck; npm test
 
 ## 5. API surface used
 
-Public website API (read-only):
+Public website API:
 
 | Endpoint | Use |
 | --- | --- |
@@ -220,7 +245,8 @@ Public website API (read-only):
 | `GET /regions` | 24 governorates |
 | `GET /events` | the timeline |
 | `GET /stats` | totals, by region/day/age |
-| `GET /export/*`, `GET /openapi.json` | open data links |
+| `GET /export/*`, `GET /openapi.json` | map points, open data links |
+| `POST /api/candles`, `/api/testimonies`, `/api/testimonies/status` | candles, testimonies, tracking |
 
 Set a different backend with `EXPO_PUBLIC_API_BASE` (Expo inlines it at build time).
 
@@ -239,7 +265,8 @@ Access states are server-resolved: `not_authenticated`, `not_started`,
 
 Known public-API facts the app relies on:
 
-- names are `{ar, fr}`; region names and biographies are `{ar, fr, en}`;
+- names are `{ar, fr}`; region names, biographies, captions and addresses are
+  `{ar, fr, en}`, with `null` when a translation has not been written;
 - `/stats` counts memorials as `totals.memorials`;
 - monument **detail** has no `martyr_count` — the app derives it from
   `martyrs.length`; the list endpoint does include it;
@@ -323,6 +350,7 @@ review and is never machine-translated.
 - ✅ Public app: register, map, candle, testimonies, stats — shipped to `main`
 - ✅ Family space UI (demo adapter) + backend handoff docs
 - ✅ Family microservice Phase 1 (access gate, Drizzle schema, Neon database)
+- ✅ Public candles, testimonies with files, tracking, QR scanner, memory walk
 - ✅ Imported family creators, join codes, approvals and family chat (live mode only)
 - ⏳ Microservice Phases 2–5 (snapshot/content, conversations, reports/admin,
   HTTP client replacing the demo adapter, hardening/launch) — see
@@ -333,6 +361,8 @@ review and is never machine-translated.
 
 ---
 
-## License
+## Rights
 
-MIT
+In accordance with the competition brief, the rights to use the solution belong to
+the Fidaa Foundation. Third-party components keep their own licences: see
+[`CREDITS.md`](CREDITS.md).

@@ -22,7 +22,7 @@ import {
   Icon,
   Text,
 } from '../../../components/ui';
-import { colors, radius, shadows, spacing } from '../../../lib/design-tokens';
+import { colors, shadows, spacing } from '../../../lib/design-tokens';
 import { useLocale } from '../../../lib/locale';
 import { translate } from '../../../lib/translate';
 import { formatWhen } from '../../../features/family-community/utils';
@@ -31,7 +31,6 @@ import { useAppNavigation } from '../../../navigation/types';
 import { useFamily } from '../../../features/family-community/FamilyProvider';
 import {
   InlineError,
-  UserText,
 } from '../../../features/family-community/components/primitives';
 import {
   ConversationRow,
@@ -320,10 +319,10 @@ export function MessagesPanel({ onOpenCommunity }: { onOpenCommunity: () => void
 
         <View style={styles.privacy}>
           <Icon name="lock" size={13} color={colors.mute} />
-          <UserText variant="bodySm" style={styles.privacyText}>
+          <Text variant="bodySm" style={styles.privacyText}>
             الرسائل خاصة بالمشاركين، وقد يطّلع عليها المشرفون المخوّلون عند الضرورة.
             لا ندّعي تشفيراً طرفاً لطرف.
-          </UserText>
+          </Text>
         </View>
       </ScrollView>
 

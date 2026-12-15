@@ -23,6 +23,8 @@ export type RootStackParamList = {
   Martyr: { id: string; name?: string };
   Monuments: { region?: string } | undefined;
   Monument: { slug: string; name?: string };
+  Walk: { fromSlug?: string } | undefined;
+  Scan: { code?: string } | undefined;
   Timeline: undefined;
   Testify: { martyrId?: string; martyrName?: string } | undefined;
   Track: undefined;

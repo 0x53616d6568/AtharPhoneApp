@@ -41,7 +41,10 @@ export function useResource<T>(
   const { cacheKey, enabled = true } = options;
 
   const loaderRef = useRef<(() => Promise<T>) | null>(loader);
-  loaderRef.current = loader;
+  // Declared before the fetching effect, so a refetch always uses the latest loader.
+  useEffect(() => {
+    loaderRef.current = loader;
+  });
 
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<ApiError | null>(null);

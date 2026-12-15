@@ -161,6 +161,9 @@ const ICONS: Record<string, React.ComponentProps<typeof Ionicons>['name']> = {
   logOut: 'log-out-outline',
   mail: 'mail-outline',
   person: 'person-outline',
+  scan: 'qr-code-outline',
+  walk: 'walk-outline',
+  attach: 'attach-outline',
 };
 
 export type IconName = keyof typeof ICONS;

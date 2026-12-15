@@ -9,7 +9,6 @@ import React, { useMemo, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import {
-  Badge,
   Button,
   Card,
   EmptyState,
@@ -242,8 +241,8 @@ export default function FamilyStoryScreen() {
       {error ? <InlineError message={error} /> : null}
 
       <SectionLabel hint="تبقى داخل المساحة الخاصة ولا تُنشر في السجل العام.">
-        التعليقات ({comments.length})
-      </SectionLabel>
+            {`${translate('التعليقات', locale)} (${comments.length})`}
+          </SectionLabel>
 
       {comments.length === 0 ? (
         <Card style={styles.emptyComments}>
@@ -337,7 +336,7 @@ export default function FamilyStoryScreen() {
             style={styles.action}
           />
           <Button
-            label={`حظر ${post.author.displayName}`}
+            label={translate('حظر {name}', locale, { name: post.author.displayName })}
             variant="danger"
             fullWidth
             icon="ban"

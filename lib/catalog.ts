@@ -2170,4 +2170,905 @@ export const CATALOG: Record<string, { fr: string; en: string }> = {
     en: 'We need clarification of the relationship to the martyr, or the name of someone the institution can contact.',
   },
 
+  /* ------- every screen is covered: see tests/translations.test.ts */
+  'القصرين': {
+    fr: 'Kasserine',
+    en: 'Kasserine',
+  },
+  'سيدي بوزيد': {
+    fr: 'Sidi Bouzid',
+    en: 'Sidi Bouzid',
+  },
+  'ثالة': {
+    fr: 'Thala',
+    en: 'Thala',
+  },
+  'عماد': {
+    fr: 'Imed',
+    en: 'Imed',
+  },
+  'جانفي 2011': {
+    fr: 'Janvier 2011',
+    en: 'January 2011',
+  },
+  'ديسمبر 2010': {
+    fr: 'Décembre 2010',
+    en: 'December 2010',
+  },
+  'تُعرض رسائل شموع السجل العام بعد المراجعة.': {
+    fr: 'Les messages des bougies du registre public s’affichent après vérification.',
+    en: 'Messages left with public candles are shown after review.',
+  },
+  'أشعل شمعة على هذا الجهاز': {
+    fr: 'Allumer une bougie sur cet appareil',
+    en: 'Light a candle on this device',
+  },
+  'يمكنك إضاءة شمعة في السجل العام أو الاحتفاظ بها على جهازك.': {
+    fr: 'Vous pouvez allumer une bougie dans le registre public ou la garder sur votre appareil.',
+    en: 'You can light a candle in the public register or keep it on your device.',
+  },
+  'سجّل الدخول أولاً': {
+    fr: 'Connectez-vous d’abord',
+    en: 'Sign in first',
+  },
+  'يُستخدم حساب الموقع الرسمي نفسه. بعد الدخول يمكنك إرسال طلب انضمام قصير، ثم متابعة حالته من هنا.': {
+    fr: 'Le même compte que sur le site officiel est utilisé. Une fois connecté·e, vous pourrez envoyer une courte demande d’adhésion et la suivre ici.',
+    en: 'The same account as the official site is used. Once signed in, you can send a short request to join and follow it here.',
+  },
+  'ملاحظة المراجعة': {
+    fr: 'Note de la vérification',
+    en: 'Review note',
+  },
+  'مطلوب فقط: صلة القرابة وإقرارك. التوضيح اختياري. لا نطلب هنا صورة بطاقة أو عنواناً أو رقم هاتف أو وثائق، ولا تُرسل وثائق عبر هذه الواجهة.': {
+    fr: 'Seuls le lien de parenté et votre déclaration sont requis. La précision est facultative. Nous ne demandons ici ni pièce d’identité, ni adresse, ni téléphone, ni document, et aucun document n’est envoyé par cet écran.',
+    en: 'Only the family relationship and your declaration are required. The note is optional. We do not ask here for an ID card, address, phone number or documents, and no document is sent from this screen.',
+  },
+  'لا يمكن إرسال طلب جديد دون اتصال. لن يُفقد ما كتبته في هذه الشاشة.': {
+    fr: 'Impossible d’envoyer une demande hors ligne. Ce que vous avez écrit sur cet écran n’est pas perdu.',
+    en: 'A new request cannot be sent offline. What you wrote on this screen is not lost.',
+  },
+  'طلبك قيد المراجعة': {
+    fr: 'Votre demande est en cours de vérification',
+    en: 'Your request is being reviewed',
+  },
+  'وصل الطلب، وينتظر مراجعة يدوية من فريق المؤسسة.': {
+    fr: 'La demande est arrivée et attend une vérification par l’équipe de la Fondation.',
+    en: 'The request has arrived and is waiting for review by the Foundation’s team.',
+  },
+  'ما يحدث الآن': {
+    fr: 'Ce qui se passe maintenant',
+    en: 'What happens now',
+  },
+  'لا يظهر أيّ محتوى خاص قبل الموافقة. يمكنك إغلاق التطبيق والعودة إلى هذه الشاشة لاحقاً لمتابعة الحالة.': {
+    fr: 'Aucun contenu privé n’est visible avant l’accord. Vous pouvez fermer l’application et revenir plus tard sur cet écran pour suivre la demande.',
+    en: 'No private content is visible before approval. You can close the app and return to this screen later to follow the request.',
+  },
+  'العضوية فعّالة': {
+    fr: 'Adhésion active',
+    en: 'Membership active',
+  },
+  'تمّ التحقّق من صلتك. تذكّر أنّ ما تكتبه في المساحة الخاصة لا يُنشر في السجل العام إلا بموافقة منفصلة.': {
+    fr: 'Votre lien a été vérifié. Ce que vous écrivez dans l’espace privé n’est publié dans le registre public qu’avec un accord distinct.',
+    en: 'Your relationship has been verified. What you write in the private space is only published in the public register with separate consent.',
+  },
+  'لا يظهر أيّ محتوى خاص في هذه الحالة. يمكنك التواصل مع المؤسسة لمعرفة السبب أو لطلب مراجعة.': {
+    fr: 'Aucun contenu privé n’est visible dans cet état. Vous pouvez contacter la Fondation pour en connaître la raison ou demander un nouvel examen.',
+    en: 'No private content is visible in this state. You can contact the Foundation to learn why or to ask for a review.',
+  },
+  'سيفكّ الحظر عن {name}. قد يصلك طلب محادثة جديد منه.': {
+    fr: '{name} sera débloqué·e et pourra vous envoyer une nouvelle demande de conversation.',
+    en: '{name} will be unblocked and may send you a new conversation request.',
+  },
+  'فكّ الحظر': {
+    fr: 'Débloquer',
+    en: 'Unblock',
+  },
+  'فُكّ الحظر.': {
+    fr: 'Membre débloqué.',
+    en: 'Member unblocked.',
+  },
+  'تعذّر فكّ الحظر. أعد المحاولة.': {
+    fr: 'Le déblocage a échoué. Réessayez.',
+    en: 'Unblocking failed. Try again.',
+  },
+  'ماذا يفعل الحظر؟': {
+    fr: 'Que fait le blocage ?',
+    en: 'What does blocking do?',
+  },
+  'يمنع طلبات المحادثة والرسائل المباشرة من الشخص المحظور. لا يُبلَّغ الشخص بالحظر، ولا تُحذف مشاركاته السابقة تلقائياً. يمكنك فكّ الحظر في أيّ وقت.': {
+    fr: 'Il empêche les demandes de conversation et les messages directs de la personne bloquée. Elle n’en est pas informée et ses anciennes publications ne sont pas supprimées. Vous pouvez débloquer à tout moment.',
+    en: 'It stops conversation requests and direct messages from the blocked person. They are not told, and their earlier posts are not deleted. You can unblock at any time.',
+  },
+  'القائمة خاصة بك وحدك.': {
+    fr: 'Vous seul·e voyez cette liste.',
+    en: 'Only you can see this list.',
+  },
+  'المحظورون': {
+    fr: 'Membres bloqués',
+    en: 'Blocked members',
+  },
+  'لا أحد محظور': {
+    fr: 'Personne n’est bloqué',
+    en: 'Nobody is blocked',
+  },
+  'لم تحظر أيّ عضو. يمكنك حظر أيّ شخص من صفحة المشاركة أو المحادثة أو طلب المحادثة.': {
+    fr: 'Vous n’avez bloqué personne. Le blocage se fait depuis une publication, une conversation ou une demande de conversation.',
+    en: 'You have not blocked anyone. You can block someone from a post, a conversation or a conversation request.',
+  },
+  'محظور منذ {date}': {
+    fr: 'Bloqué·e depuis le {date}',
+    en: 'Blocked since {date}',
+  },
+  'محظور': {
+    fr: 'Bloqué·e',
+    en: 'Blocked',
+  },
+  'الحظر إجراء شخصي، وليس عقوبة إشرافية. للإبلاغ عن سلوك مخالف استعمل زرّ الإبلاغ داخل المشاركة أو المحادثة.': {
+    fr: 'Le blocage est un choix personnel, pas une sanction. Pour signaler un comportement, utilisez le bouton de signalement de la publication ou de la conversation.',
+    en: 'Blocking is a personal choice, not a sanction. To report behaviour, use the report button in the post or conversation.',
+  },
+  'حظر {name}': {
+    fr: 'Bloquer {name}',
+    en: 'Block {name}',
+  },
+  'خيارات المحادثة': {
+    fr: 'Options de la conversation',
+    en: 'Conversation options',
+  },
+  'وصلت مشاركتك': {
+    fr: 'Votre publication est arrivée',
+    en: 'Your post has arrived',
+  },
+  'ستراجعها المشرفات قبل اعتمادها داخل الجمهور الذي اخترته. لا تظهر للزوار ولا في صفحات الشهداء، وليست شهادة رسمية في السجل العام.': {
+    fr: 'Les modératrices la vérifient avant de la montrer au public que vous avez choisi. Elle n’apparaît ni aux visiteurs ni sur les pages des martyrs, et n’est pas un témoignage officiel du registre.',
+    en: 'Moderators review it before showing it to the audience you chose. It is not shown to visitors or on martyrs’ pages, and is not an official testimony in the public register.',
+  },
+  'اكتب ما تريد أن يبقى بين العائلات. لا تُترجم النصوص آلياً ولا يُعاد كتابتها. يمكنك استخدام العربية أو الدارجة أو الفرنسية أو الإنجليزية.': {
+    fr: 'Écrivez ce que vous voulez garder entre les familles. Les textes ne sont ni traduits automatiquement ni réécrits. Vous pouvez écrire en arabe, en dialecte, en français ou en anglais.',
+    en: 'Write what you want to keep among the families. Texts are never machine-translated or rewritten. You can write in Arabic, dialect, French or English.',
+  },
+  'من يقرأ هذه المشاركة؟': {
+    fr: 'Qui peut lire cette publication ?',
+    en: 'Who can read this post?',
+  },
+  'لن تظهر هذه المشاركة للزوار ولا في سجل الشهداء العام.': {
+    fr: 'Cette publication n’apparaîtra ni aux visiteurs ni dans le registre public.',
+    en: 'This post will not be shown to visitors or in the public register.',
+  },
+  'النصّ': {
+    fr: 'Texte',
+    en: 'Text',
+  },
+  'الصور والمرفقات': {
+    fr: 'Photos et pièces jointes',
+    en: 'Photos and attachments',
+  },
+  'لا يمكن إضافة صور في هذه المرحلة. عند تفعيلها ستُعرض الأنواع والأحجام المسموحة قبل الاختيار، وتُزال بيانات الموقع الجغرافي من الصور.': {
+    fr: 'L’ajout de photos n’est pas encore possible ici. Une fois activé, les formats et tailles acceptés seront indiqués avant le choix, et la position géographique sera retirée des photos.',
+    en: 'Photos cannot be added here yet. Once enabled, accepted types and sizes will be shown before choosing, and location data will be removed from photos.',
+  },
+  'لا يمكن الإرسال دون اتصال. يمكنك حفظ المسوّدة والعودة لاحقاً.': {
+    fr: 'Envoi impossible hors ligne. Vous pouvez enregistrer le brouillon et revenir plus tard.',
+    en: 'Sending is not possible offline. You can save the draft and come back later.',
+  },
+  'لا يمكن اختيار جمهور عام من هنا. إن أردت لاحقاً اقتراح هذه الذكرى للأرشيف العام، فهناك مسار منفصل يوضّح ما سيُنشر ومن سيظهر اسمه ويطلب موافقة صريحة ومراجعة المؤسسة.': {
+    fr: 'On ne peut pas choisir un public ouvert ici. Pour proposer plus tard ce souvenir aux archives publiques, un parcours distinct précise ce qui sera publié et quel nom apparaîtra, et demande votre accord explicite puis la vérification de la Fondation.',
+    en: 'A public audience cannot be chosen here. To offer this memory to the public archive later, a separate path shows what will be published and whose name will appear, and asks for explicit consent and the Foundation’s review.',
+  },
+  'كل ما تكتبه يبقى ملكك. يمكنك حذف مشاركتك من صفحتها بعد النشر.': {
+    fr: 'Ce que vous écrivez vous appartient. Vous pouvez supprimer votre publication depuis sa page.',
+    en: 'What you write remains yours. You can delete your post from its page after publication.',
+  },
+  'تمّ تسجيل الدخول. يمكنك الآن طلب الانضمام.': {
+    fr: 'Connexion réussie. Vous pouvez maintenant demander à rejoindre l’espace.',
+    en: 'You are signed in. You can now ask to join.',
+  },
+  'تعذّر تسجيل الدخول. أعد المحاولة.': {
+    fr: 'La connexion a échoué. Réessayez.',
+    en: 'Sign-in failed. Try again.',
+  },
+  'سجّل الدخول للمتابعة': {
+    fr: 'Connectez-vous pour continuer',
+    en: 'Sign in to continue',
+  },
+  'تُستخدم جلسة الموقع الرسمية. لا نطلب أيّ معلومة إضافية في هذه الخطوة.': {
+    fr: 'La session du site officiel est utilisée. Aucune autre information n’est demandée à cette étape.',
+    en: 'The official site’s session is used. No further information is asked for at this step.',
+  },
+  'لم تُرسل طلب انضمام بعد': {
+    fr: 'Vous n’avez pas encore demandé à rejoindre l’espace',
+    en: 'You have not asked to join yet',
+  },
+  'اطلب الانضمام بمعلومة قليلة فقط. تراجع المؤسسة الطلبات يدوياً، ولا تُمنح العضوية تلقائياً.': {
+    fr: 'Très peu d’informations sont demandées. La Fondation vérifie chaque demande ; l’adhésion n’est jamais automatique.',
+    en: 'Very little information is needed. The Foundation reviews every request by hand; membership is never automatic.',
+  },
+  'مساحتك مفتوحة': {
+    fr: 'Votre espace est ouvert',
+    en: 'Your space is open',
+  },
+  'عضويّتك موثّقة. يمكنك قراءة ما تشاركه العائلات والمساهمة ضمن المجموعات التي انضممت إليها.': {
+    fr: 'Votre adhésion est vérifiée. Vous pouvez lire ce que partagent les familles et participer à vos groupes.',
+    en: 'Your membership is verified. You can read what families share and take part in the groups you joined.',
+  },
+  'نحتاج إلى توضيح قبل المتابعة': {
+    fr: 'Une précision est nécessaire avant de continuer',
+    en: 'We need a clarification before continuing',
+  },
+  'متابعة الطلب': {
+    fr: 'Suivre la demande',
+    en: 'Follow the request',
+  },
+  'يمكنك قراءة حالة الطلب والخطوة التالية. لا يظهر أيّ محتوى خاص قبل الموافقة.': {
+    fr: 'Vous pouvez lire l’état de la demande et l’étape suivante. Aucun contenu privé n’est visible avant l’accord.',
+    en: 'You can read the status of the request and the next step. No private content is visible before approval.',
+  },
+  'حديثٌ لا يخرج عن أهله': {
+    fr: 'Une parole qui reste entre les siens',
+    en: 'Words that stay among their own',
+  },
+  'قراءة القواعد والخصوصية': {
+    fr: 'Lire les règles et la confidentialité',
+    en: 'Read the rules and privacy notice',
+  },
+  'لا تُمنح الموافقة تلقائياً. إن مرّ وقت طويل على طلبك، تواصل مع المؤسسة.': {
+    fr: 'L’accord n’est jamais automatique. Si votre demande attend depuis longtemps, contactez la Fondation.',
+    en: 'Approval is never automatic. If your request has been waiting a long time, contact the Foundation.',
+  },
+  'المجموعة': {
+    fr: 'Groupe',
+    en: 'Group',
+  },
+  'المجموعة غير متاحة': {
+    fr: 'Groupe indisponible',
+    en: 'Group unavailable',
+  },
+  'قد تكون أُغلقت أو لم تعد ظاهرة لعضويتك.': {
+    fr: 'Il a peut-être été fermé ou n’est plus visible avec votre adhésion.',
+    en: 'It may have been closed or is no longer visible to your membership.',
+  },
+  'العودة إلى المجموعات': {
+    fr: 'Retour aux groupes',
+    en: 'Back to groups',
+  },
+  'أُرسل طلب الانضمام. يُعرض المحتوى بعد قبول المشرفين.': {
+    fr: 'Demande envoyée. Le contenu s’affichera après l’accord des modérateurs.',
+    en: 'Request sent. Content appears once the moderators accept it.',
+  },
+  'تعذّر إرسال طلب الانضمام. أعد المحاولة.': {
+    fr: 'La demande n’a pas pu être envoyée. Réessayez.',
+    en: 'The request could not be sent. Try again.',
+  },
+  'ستغادر {name}. ستحتاج موافقة جديدة إن أردت العودة.': {
+    fr: 'Vous allez quitter {name}. Un nouvel accord sera nécessaire pour revenir.',
+    en: 'You will leave {name}. You will need a new approval to come back.',
+  },
+  'مغادرة المجموعة': {
+    fr: 'Quitter le groupe',
+    en: 'Leave the group',
+  },
+  'غادرت المجموعة.': {
+    fr: 'Vous avez quitté le groupe.',
+    en: 'You left the group.',
+  },
+  'تعذّرت المغادرة. أعد المحاولة.': {
+    fr: 'Impossible de quitter le groupe. Réessayez.',
+    en: 'Leaving failed. Try again.',
+  },
+  'مساحة العائلات — مجموعة': {
+    fr: 'Espace familles — groupe',
+    en: 'Family space — group',
+  },
+  'بموافقة المشرفين': {
+    fr: 'Sur accord des modérateurs',
+    en: 'With moderators’ approval',
+  },
+  'مفتوحة للموثّقين': {
+    fr: 'Ouvert aux membres vérifiés',
+    en: 'Open to verified members',
+  },
+  'لا يظهر المحتوى ولا الأعضاء قبل الموافقة.': {
+    fr: 'Ni le contenu ni les membres ne sont visibles avant l’accord.',
+    en: 'Neither content nor members are visible before approval.',
+  },
+  'قواعد المجموعة': {
+    fr: 'Règles du groupe',
+    en: 'Group rules',
+  },
+  'المحتوى مخفي حتى الموافقة': {
+    fr: 'Contenu masqué jusqu’à l’accord',
+    en: 'Content hidden until approval',
+  },
+  'لا تُعرض المشاركات ولا أسماء الأعضاء قبل قبول طلب الانضمام. هذا يحمي خصوصية كل عائلة.': {
+    fr: 'Les publications et les noms des membres restent masqués jusqu’à l’acceptation de la demande. Cela protège chaque famille.',
+    en: 'Posts and members’ names stay hidden until the request is accepted. This protects every family’s privacy.',
+  },
+  'طلب الانضمام قيد المراجعة': {
+    fr: 'Demande d’adhésion en cours de vérification',
+    en: 'Request to join under review',
+  },
+  'طلب الانضمام إلى المجموعة': {
+    fr: 'Demander à rejoindre le groupe',
+    en: 'Ask to join the group',
+  },
+  'شارك في هذه المجموعة': {
+    fr: 'Publier dans ce groupe',
+    en: 'Post in this group',
+  },
+  'الترتيب الزمني فقط.': {
+    fr: 'Ordre chronologique uniquement.',
+    en: 'Chronological order only.',
+  },
+  'مشاركات المجموعة': {
+    fr: 'Publications du groupe',
+    en: 'Group posts',
+  },
+  'لا مشاركات بعد في هذه المجموعة.': {
+    fr: 'Aucune publication dans ce groupe pour le moment.',
+    en: 'No posts in this group yet.',
+  },
+  'تظهر الأسماء لأعضاء المجموعة فقط.': {
+    fr: 'Les noms ne sont visibles que par les membres du groupe.',
+    en: 'Names are visible to group members only.',
+  },
+  'الأعضاء': {
+    fr: 'Membres',
+    en: 'Members',
+  },
+  'الإبلاغ عن المجموعة': {
+    fr: 'Signaler le groupe',
+    en: 'Report the group',
+  },
+  'المجموعة جزء من المساحة الخاصة ولا تظهر للزوار. قواعدها يضعها المشرفون وتُطبَّق بالمراجعة.': {
+    fr: 'Le groupe fait partie de l’espace privé et n’est pas visible des visiteurs. Ses règles sont fixées par les modérateurs et appliquées par la modération.',
+    en: 'The group is part of the private space and is not visible to visitors. Its rules are set by the moderators and applied through review.',
+  },
+  'ما نتوقّعه من كل عضو': {
+    fr: 'Ce que nous attendons de chaque membre',
+    en: 'What we expect from every member',
+  },
+  'الإشراف وما يمكن أن يراه': {
+    fr: 'La modération et ce qu’elle peut voir',
+    en: 'Moderation and what it can see',
+  },
+  'الإبلاغ والحظر': {
+    fr: 'Signaler et bloquer',
+    en: 'Reporting and blocking',
+  },
+  'المغادرة والانسحاب': {
+    fr: 'Quitter l’espace et retirer son accord',
+    en: 'Leaving and withdrawing',
+  },
+  'من المساحة الخاصة إلى السجل العام': {
+    fr: 'De l’espace privé au registre public',
+    en: 'From the private space to the public register',
+  },
+  'البيانات والاحتفاظ': {
+    fr: 'Données et conservation',
+    en: 'Data and retention',
+  },
+  'اختر عضواً': {
+    fr: 'Choisissez un membre',
+    en: 'Choose a member',
+  },
+  'ملاحظة قصيرة': {
+    fr: 'Petit message',
+    en: 'Short note',
+  },
+  'بخصوص': {
+    fr: 'Concernant',
+    en: 'About',
+  },
+  'سبب الإبلاغ': {
+    fr: 'Motif du signalement',
+    en: 'Reason for the report',
+  },
+  'وصلت إليك': {
+    fr: 'Reçues',
+    en: 'Received',
+  },
+  'أرسلتها': {
+    fr: 'Envoyées',
+    en: 'Sent',
+  },
+  'تعذّر حفظ الإعداد. أعد المحاولة.': {
+    fr: 'Le réglage n’a pas été enregistré. Réessayez.',
+    en: 'The setting could not be saved. Try again.',
+  },
+  'إعدادات المساحة الخاصة فقط': {
+    fr: 'Réglages de l’espace privé uniquement',
+    en: 'Private space settings only',
+  },
+  'هذه الإعدادات لا تغيّر من يمكنه الدخول': {
+    fr: 'Ces réglages ne changent pas qui peut entrer',
+    en: 'These settings do not change who can enter',
+  },
+  'العضوية والتحقّق يقرّرهما الخادم والمؤسسة. ما هنا يخصّ الإشعارات والظهور داخل المساحة فقط.': {
+    fr: 'L’adhésion et la vérification relèvent du serveur et de la Fondation. Ici, vous réglez seulement les notifications et votre visibilité dans l’espace.',
+    en: 'Membership and verification are decided by the server and the Foundation. Here you only set notifications and your visibility inside the space.',
+  },
+  'ما يظهر على شاشة القفل أو في مركز الإشعارات.': {
+    fr: 'Ce qui apparaît sur l’écran verrouillé ou dans le centre de notifications.',
+    en: 'What appears on the lock screen or in the notification centre.',
+  },
+  'معاينة الإشعارات': {
+    fr: 'Aperçu des notifications',
+    en: 'Notification preview',
+  },
+  'المعاينة العامة لا تُظهر اسم المرسل ولا نصّ الرسالة. المعاينة الكاملة تُظهر النصّ على شاشة القفل.': {
+    fr: 'L’aperçu discret ne montre ni l’expéditeur ni le texte. L’aperçu complet montre le texte sur l’écran verrouillé.',
+    en: 'The discreet preview shows neither the sender nor the text. The full preview shows the text on the lock screen.',
+  },
+  'معاينة عامة': {
+    fr: 'Aperçu discret',
+    en: 'Discreet preview',
+  },
+  'ضُبطت المعاينة العامة.': {
+    fr: 'Aperçu discret activé.',
+    en: 'Discreet preview set.',
+  },
+  'معاينة كاملة': {
+    fr: 'Aperçu complet',
+    en: 'Full preview',
+  },
+  'ضُبطت المعاينة الكاملة.': {
+    fr: 'Aperçu complet activé.',
+    en: 'Full preview set.',
+  },
+  'المعاينة العامة موصى بها': {
+    fr: 'L’aperçu discret est recommandé',
+    en: 'The discreet preview is recommended',
+  },
+  'النصّ قد يظهر على شاشة القفل': {
+    fr: 'Le texte peut apparaître sur l’écran verrouillé',
+    en: 'The text may appear on the lock screen',
+  },
+  'التنبيهات': {
+    fr: 'Notifications',
+    en: 'Notifications',
+  },
+  'إشعارات المساحة': {
+    fr: 'Notifications de l’espace',
+    en: 'Space notifications',
+  },
+  'تنبيه عند وصول طلب محادثة أو رسالة جديدة.': {
+    fr: 'Être prévenu·e d’une demande de conversation ou d’un nouveau message.',
+    en: 'Be notified of a conversation request or a new message.',
+  },
+  'أُوقفت إشعارات المساحة.': {
+    fr: 'Notifications de l’espace désactivées.',
+    en: 'Space notifications turned off.',
+  },
+  'فُعّلت إشعارات المساحة.': {
+    fr: 'Notifications de l’espace activées.',
+    en: 'Space notifications turned on.',
+  },
+  'إشعارات المجموعات': {
+    fr: 'Notifications des groupes',
+    en: 'Group notifications',
+  },
+  'تنبيه عند مشاركة جديدة في مجموعة انضممت إليها.': {
+    fr: 'Être prévenu·e d’une nouvelle publication dans vos groupes.',
+    en: 'Be notified of a new post in a group you joined.',
+  },
+  'أُوقفت إشعارات المجموعات.': {
+    fr: 'Notifications des groupes désactivées.',
+    en: 'Group notifications turned off.',
+  },
+  'فُعّلت إشعارات المجموعات.': {
+    fr: 'Notifications des groupes activées.',
+    en: 'Group notifications turned on.',
+  },
+  'يخصّ ظهورك للأعضاء الآخرين داخل المساحة.': {
+    fr: 'Votre visibilité auprès des autres membres de l’espace.',
+    en: 'How visible you are to other members of the space.',
+  },
+  'الظهور': {
+    fr: 'Visibilité',
+    en: 'Visibility',
+  },
+  'يمكن للأعضاء إيجادي': {
+    fr: 'Les membres peuvent me trouver',
+    en: 'Members can find me',
+  },
+  'عند الإيقاف، لا يظهر اسمك في دليل بدء المحادثة. لا يمكن إخفاء مشاركاتك عن جمهورها.': {
+    fr: 'Désactivé, votre nom n’apparaît plus dans l’annuaire des conversations. Vos publications restent visibles de leur public.',
+    en: 'When off, your name does not appear in the conversation directory. Your posts stay visible to their audience.',
+  },
+  'أُخفي اسمك من الدليل.': {
+    fr: 'Votre nom est masqué dans l’annuaire.',
+    en: 'Your name is hidden from the directory.',
+  },
+  'أصبح اسمك ظاهراً في الدليل.': {
+    fr: 'Votre nom est visible dans l’annuaire.',
+    en: 'Your name is visible in the directory.',
+  },
+  'الإدارة': {
+    fr: 'Gestion',
+    en: 'Management',
+  },
+  'لا تُخزَّن نسخة من المحتوى الخاص في ذاكرة تخزين عامة أو في خدمة عامل (service worker). تُحفظ التفضيلات على هذا الجهاز ثم في حسابك.': {
+    fr: 'Aucune copie du contenu privé n’est gardée dans un cache public ni dans un service worker. Les préférences sont enregistrées sur cet appareil puis dans votre compte.',
+    en: 'No copy of private content is kept in a public cache or a service worker. Preferences are saved on this device, then in your account.',
+  },
+  'التعليقات': {
+    fr: 'Commentaires',
+    en: 'Comments',
+  },
+  'إجراءات': {
+    fr: 'Actions',
+    en: 'Actions',
+  },
+  'أهلاً بك بين أهلك': {
+    fr: 'Bienvenue parmi les vôtres',
+    en: 'Welcome among your own',
+  },
+  'مساحة خاصة للعائلات الموثّقة. اقرأ ما يشاركه الآخرون، أو اكتب ذكرى تخصّك.': {
+    fr: 'Un espace privé pour les familles vérifiées. Lisez ce que partagent les autres ou écrivez un souvenir.',
+    en: 'A private space for verified families. Read what others share, or write a memory of your own.',
+  },
+  'نهاية المشاركات': {
+    fr: 'Fin des publications',
+    en: 'End of posts',
+  },
+  'ما تكتبه هنا لا يظهر للزوار ولا في صفحات الشهداء. نقل أيّ مشاركة إلى السجل العام يحتاج موافقة منفصلة ومراجعة المؤسسة.': {
+    fr: 'Ce que vous écrivez ici n’apparaît ni aux visiteurs ni sur les pages des martyrs. Le passage au registre public demande un accord distinct et la vérification de la Fondation.',
+    en: 'What you write here is not shown to visitors or on martyrs’ pages. Moving a post to the public register needs separate consent and the Foundation’s review.',
+  },
+  'طلبات أرسلتها': {
+    fr: 'Demandes envoyées',
+    en: 'Requests you sent',
+  },
+  'في انتظار القبول': {
+    fr: 'En attente d’acceptation',
+    en: 'Waiting to be accepted',
+  },
+  '{n} محادثات مؤرشفة': {
+    fr: '{n} conversations archivées',
+    en: '{n} archived conversations',
+  },
+  'الرسائل خاصة بالمشاركين، وقد يطّلع عليها المشرفون المخوّلون عند الضرورة. لا ندّعي تشفيراً طرفاً لطرف.': {
+    fr: 'Les messages sont réservés aux participants ; les modérateurs habilités peuvent les consulter en cas de nécessité. Nous ne prétendons pas à un chiffrement de bout en bout.',
+    en: 'Messages are private to the participants; authorised moderators may read them when necessary. We do not claim end-to-end encryption.',
+  },
+  'هويتك الحقيقية لا تظهر للأعضاء. يظهر اسم العرض الذي اخترته داخل المساحة فقط.': {
+    fr: 'Votre identité réelle n’est pas montrée aux membres. Seul le nom choisi apparaît, dans l’espace uniquement.',
+    en: 'Your real identity is not shown to members. Only the display name you chose appears, inside the space only.',
+  },
+  'لم تنشر ذكرى بعد.': {
+    fr: 'Vous n’avez pas encore publié de souvenir.',
+    en: 'You have not posted a memory yet.',
+  },
+  'إعدادات المساحة': {
+    fr: 'Réglages de l’espace',
+    en: 'Space settings',
+  },
+  'لا يُنشر شيء تلقائياً': {
+    fr: 'Rien n’est publié automatiquement',
+    en: 'Nothing is published automatically',
+  },
+  'مشاركاتك هنا لا تنتقل إلى سجل الشهداء العام. إن أردت لاحقاً اقتراح نصّ أو صورة للأرشيف العام، فالمسار منفصل ويوضّح بالضبط ما سيُنشر، ومن سيظهر اسمه، وكيف يمكن سحب الموافقة.': {
+    fr: 'Vos publications ne passent pas dans le registre public. Pour proposer plus tard un texte ou une photo aux archives publiques, un parcours distinct précise ce qui sera publié, quel nom apparaîtra et comment retirer votre accord.',
+    en: 'Your posts here do not move to the public register. To offer a text or photo to the public archive later, a separate path shows exactly what will be published, whose name will appear and how consent can be withdrawn.',
+  },
+  'مساحة العائلات — مؤسسة فداء. لا تُستخدم هذه المساحة لطلب تبرّعات أو للدعاية الحزبية.': {
+    fr: 'Espace familles — Fondation Fidaa. Cet espace ne sert ni à demander des dons ni à la propagande partisane.',
+    en: 'Family space — Fondation Fidaa. This space is not used to ask for donations or for party propaganda.',
+  },
+  'للأعضاء الموثّقين فقط — رسائلك ومجموعاتك وذكرياتك بين أهلك': {
+    fr: 'Réservé aux membres vérifiés — vos messages, vos groupes et vos souvenirs, entre vous',
+    en: 'Verified members only — your messages, groups and memories, among your own',
+  },
+  'الخريطة التفصيلية على OpenStreetMap': {
+    fr: 'Carte détaillée sur OpenStreetMap',
+    en: 'Detailed map on OpenStreetMap',
+  },
+  'السير في الذاكرة من هنا': {
+    fr: 'Marche de la mémoire depuis ce lieu',
+    en: 'Memory walk from here',
+  },
+  'السير في الذاكرة': {
+    fr: 'Marche de la mémoire',
+    en: 'Memory walk',
+  },
+  'مسح رمز النصب': {
+    fr: 'Scanner la plaque',
+    en: 'Scan the plaque',
+  },
+  'مسار زيارة لأقرب النصب': {
+    fr: 'Un parcours vers les mémoriaux proches',
+    en: 'A route to the nearest memorials',
+  },
+  'رمز QR على لوحة النصب': {
+    fr: 'Le code QR du mémorial',
+    en: 'The QR code on the memorial',
+  },
+  'جرّب كتابة الاسم بالعربية أو بالفرنسية، أو أزل تصفية الجهة أو التاريخ.': {
+    fr: 'Essayez le nom en arabe ou en français, ou retirez le filtre de gouvernorat ou de date.',
+    en: 'Try the name in Arabic or French, or remove the governorate or date filter.',
+  },
+  'هذا الرمز لا ينتمي إلى سجل أثر.': {
+    fr: 'Ce code n’appartient pas au registre Athar.',
+    en: 'This code does not belong to the Athar register.',
+  },
+  'لم نجد نصباً بهذا الرمز.': {
+    fr: 'Aucun mémorial ne correspond à ce code.',
+    en: 'No memorial matches this code.',
+  },
+  'تعذّر فتح النصب. تحقّق من الاتصال ثم أعد المحاولة.': {
+    fr: 'Le mémorial n’a pas pu s’ouvrir. Vérifiez la connexion puis réessayez.',
+    en: 'The memorial could not be opened. Check your connection and try again.',
+  },
+  'وجّه الكاميرا نحو الرمز الموجود على لوحة النصب لتفتح صفحته.': {
+    fr: 'Dirigez l’appareil photo vers le code de la plaque pour ouvrir la page du mémorial.',
+    en: 'Point the camera at the code on the plaque to open the memorial’s page.',
+  },
+  'جارٍ فتح النصب…': {
+    fr: 'Ouverture du mémorial…',
+    en: 'Opening the memorial…',
+  },
+  'تُستعمل الكاميرا لقراءة الرمز فقط. لا تُلتقط أيّ صورة ولا يُرسل شيء.': {
+    fr: 'L’appareil photo sert uniquement à lire le code. Aucune photo n’est prise et rien n’est envoyé.',
+    en: 'The camera is only used to read the code. No picture is taken and nothing is sent.',
+  },
+  'فتح إعدادات الهاتف': {
+    fr: 'Ouvrir les réglages du téléphone',
+    en: 'Open the phone’s settings',
+  },
+  'السماح باستعمال الكاميرا': {
+    fr: 'Autoriser l’appareil photo',
+    en: 'Allow the camera',
+  },
+  'أو اكتب الرمز المطبوع على اللوحة': {
+    fr: 'Ou saisissez le code imprimé sur la plaque',
+    en: 'Or type the code printed on the plaque',
+  },
+  'رمز اللوحة': {
+    fr: 'Code de la plaque',
+    en: 'Plaque code',
+  },
+  'فتح صفحة النصب': {
+    fr: 'Ouvrir la page du mémorial',
+    en: 'Open the memorial’s page',
+  },
+  'نصّ مكتوب': {
+    fr: 'Texte écrit',
+    en: 'Written text',
+  },
+  'تسجيل صوتي': {
+    fr: 'Enregistrement audio',
+    en: 'Audio recording',
+  },
+  'فيديو': {
+    fr: 'Vidéo',
+    en: 'Video',
+  },
+  'الملفّ كبير جداً. اختر ملفّاً أصغر أو استعمل النموذج على الموقع.': {
+    fr: 'Le fichier est trop lourd. Choisissez-en un plus petit ou utilisez le formulaire du site.',
+    en: 'The file is too large. Choose a smaller one or use the website form.',
+  },
+  'هذا النوع من الملفّات غير مقبول.': {
+    fr: 'Ce type de fichier n’est pas accepté.',
+    en: 'This type of file is not accepted.',
+  },
+  'الملفّ تالف أو غير قابل للقراءة.': {
+    fr: 'Le fichier est endommagé ou illisible.',
+    en: 'The file is damaged or unreadable.',
+  },
+  'رفض الفحص الأمني هذا الملفّ.': {
+    fr: 'Le contrôle de sécurité a refusé ce fichier.',
+    en: 'The security check refused this file.',
+  },
+  'فحص الملفّات متوقّف الآن. أعد المحاولة لاحقاً، أو أرسل نصّاً مكتوباً.': {
+    fr: 'Le contrôle des fichiers est indisponible. Réessayez plus tard ou envoyez un texte.',
+    en: 'File checking is unavailable right now. Try again later, or send a written text.',
+  },
+  'أرسلت عدّة شهادات اليوم. أعد المحاولة غداً.': {
+    fr: 'Vous avez envoyé plusieurs témoignages aujourd’hui. Réessayez demain.',
+    en: 'You have sent several testimonies today. Try again tomorrow.',
+  },
+  'الملفّ فارغ أو أكبر من {n} ميغابايت. يمكنك استعمال النموذج على الموقع.': {
+    fr: 'Le fichier est vide ou dépasse {n} Mo. Vous pouvez utiliser le formulaire du site.',
+    en: 'The file is empty or larger than {n} MB. You can use the website form.',
+  },
+  'تعذّر فتح هذا الملفّ. جرّب ملفّاً آخر.': {
+    fr: 'Ce fichier n’a pas pu être ouvert. Essayez-en un autre.',
+    en: 'This file could not be opened. Try another one.',
+  },
+  'نوع الشهادة': {
+    fr: 'Type de témoignage',
+    en: 'Type of testimony',
+  },
+  'تغيير الملفّ': {
+    fr: 'Changer de fichier',
+    en: 'Change the file',
+  },
+  'اختيار ملفّ': {
+    fr: 'Choisir un fichier',
+    en: 'Choose a file',
+  },
+  'الحجم الأقصى: {n} ميغابايت': {
+    fr: 'Taille maximale : {n} Mo',
+    en: 'Maximum size: {n} MB',
+  },
+  'اكتب أدناه ما يُقال في التسجيل، ليقرأه من لا يسمع.': {
+    fr: 'Écrivez ci-dessous ce qui est dit, pour les personnes qui n’entendent pas.',
+    en: 'Write below what is said in the recording, for people who cannot hear it.',
+  },
+  'احتفظ برمز التتبّع في مكان آمن.': {
+    fr: 'Conservez le code de suivi en lieu sûr.',
+    en: 'Keep the tracking code in a safe place.',
+  },
+  '{m} دقيقة': {
+    fr: '{m} min',
+    en: '{m} min',
+  },
+  '{h} س {m} د': {
+    fr: '{h} h {m} min',
+    en: '{h} h {m} min',
+  },
+  'مسار زيارة ميداني يقترح عليك النصب التذكارية القريبة منك، واحداً بعد آخر.': {
+    fr: 'Un parcours de visite qui vous propose les mémoriaux proches de vous, l’un après l’autre.',
+    en: 'A field visit route that suggests the memorials near you, one after another.',
+  },
+  'لاقتراح النصب القريبة نحتاج إلى موقعك مرّة واحدة. تُحسب المسافات على هاتفك ولا يُرسل موقعك إلى أيّ جهة.': {
+    fr: 'Pour proposer les mémoriaux proches, nous avons besoin de votre position une seule fois. Les distances sont calculées sur votre téléphone et votre position n’est envoyée à personne.',
+    en: 'To suggest nearby memorials we need your position once. Distances are computed on your phone and your position is sent to nobody.',
+  },
+  'استعمل موقعي': {
+    fr: 'Utiliser ma position',
+    en: 'Use my position',
+  },
+  'تعذّر الحصول على الموقع. يمكنك اختيار جهة للانطلاق منها.': {
+    fr: 'Position indisponible. Vous pouvez choisir un gouvernorat de départ.',
+    en: 'Position unavailable. You can choose a governorate to start from.',
+  },
+  'أو اختر جهة الانطلاق': {
+    fr: 'Ou choisissez un gouvernorat de départ',
+    en: 'Or choose a starting governorate',
+  },
+  'لا توجد نصب تذكارية مسجّلة بعد.': {
+    fr: 'Aucun mémorial enregistré pour le moment.',
+    en: 'No memorial is recorded yet.',
+  },
+  'المسار المقترح': {
+    fr: 'Parcours proposé',
+    en: 'Suggested route',
+  },
+  'عدد المحطات: {n}': {
+    fr: 'Étapes : {n}',
+    en: 'Stops: {n}',
+  },
+  'نحو {time} سيراً': {
+    fr: 'environ {time} à pied',
+    en: 'about {time} on foot',
+  },
+  'الانطلاق من: {name}': {
+    fr: 'Départ : {name}',
+    en: 'Starting from: {name}',
+  },
+  'الانطلاق من موقعك': {
+    fr: 'Départ : votre position',
+    en: 'Starting from your position',
+  },
+  'المحطات متباعدة: هذا المسار يحتاج إلى وسيلة نقل.': {
+    fr: 'Les étapes sont éloignées : ce parcours nécessite un véhicule.',
+    en: 'The stops are far apart: this route needs a vehicle.',
+  },
+  'المحطة {n}': {
+    fr: 'Étape {n}',
+    en: 'Stop {n}',
+  },
+  'صفحة النصب': {
+    fr: 'Page du mémorial',
+    en: 'Memorial page',
+  },
+  'الاتجاهات': {
+    fr: 'Itinéraire',
+    en: 'Directions',
+  },
+  'احتفظ بهذا المسار دون شبكة': {
+    fr: 'Garder ce parcours hors ligne',
+    en: 'Keep this walk offline',
+  },
+  'صفحات المسار محفوظة على هذا الجهاز.': {
+    fr: 'Les pages du parcours sont enregistrées sur cet appareil.',
+    en: 'The pages of this walk are saved on this device.',
+  },
+  'تعذّر حفظ المسار كاملاً. تحقّق من الاتصال ثم أعد المحاولة.': {
+    fr: 'Le parcours n’a pas pu être entièrement enregistré. Vérifiez la connexion puis réessayez.',
+    en: 'The whole walk could not be saved. Check your connection and try again.',
+  },
+  'تغيير نقطة الانطلاق': {
+    fr: 'Changer le point de départ',
+    en: 'Change the starting point',
+  },
+  'كل التواريخ': {
+    fr: 'Toutes les dates',
+    en: 'All dates',
+  },
+  'تاريخ البداية بعد تاريخ النهاية.': {
+    fr: 'La date de début est après la date de fin.',
+    en: 'The start date is after the end date.',
+  },
+  'اكتب التاريخ هكذا: 24/12/2010': {
+    fr: 'Écrivez la date ainsi : 24/12/2010',
+    en: 'Write the date like this: 24/12/2010',
+  },
+  'يوم/شهر/سنة': {
+    fr: 'jj/mm/aaaa',
+    en: 'dd/mm/yyyy',
+  },
+  'قراءة': {
+    fr: 'Lire',
+    en: 'Read',
+  },
+  'الانضمام بموافقة المشرفين': {
+    fr: 'Adhésion sur accord des modérateurs',
+    en: 'Join with moderators’ approval',
+  },
+  'مفتوحة للأعضاء الموثّقين': {
+    fr: 'Ouvert aux membres vérifiés',
+    en: 'Open to verified members',
+  },
+  'لا تبدأ المحادثة إلا بعد قبولك.': {
+    fr: 'La conversation ne commence qu’après votre accord.',
+    en: 'The conversation only starts once you accept.',
+  },
+  'خاص': {
+    fr: 'Privé',
+    en: 'Private',
+  },
+  'عرض تجريبي فقط — بيانات وهمية. هذا الشريط لا يظهر في المنتج النهائي.': {
+    fr: 'Démonstration uniquement — données fictives. Ce bandeau n’apparaît pas dans le produit final.',
+    en: 'Demonstration only — fictional data. This bar does not appear in the final product.',
+  },
+  'حالة الوصول التي يفترضها العرض': {
+    fr: 'État d’accès simulé par la démonstration',
+    en: 'Access state simulated by the demonstration',
+  },
+  'محاكاة الحالة: {state}': {
+    fr: 'Simuler l’état : {state}',
+    en: 'Simulate the state: {state}',
+  },
+  'إعادة التعيين': {
+    fr: 'Réinitialiser',
+    en: 'Reset',
+  },
+  'هذه المساحة خاصة': {
+    fr: 'Cet espace est privé',
+    en: 'This space is private',
+  },
+  'لا يظهر محتوى مساحة العائلات إلا للأعضاء الموثّقين. تابع حالة طلبك أو اقرأ كيف يعمل التحقّق.': {
+    fr: 'Le contenu de l’espace familles n’est visible que des membres vérifiés. Suivez votre demande ou lisez comment se fait la vérification.',
+    en: 'The family space is visible to verified members only. Follow your request or read how verification works.',
+  },
+  'صلتك المختارة: {relation}. يمكنك تغييرها قبل الإرسال.': {
+    fr: 'Lien choisi : {relation}. Vous pouvez le changer avant l’envoi.',
+    en: 'Chosen relationship: {relation}. You can change it before sending.',
+  },
+  'الرقم: {id}': {
+    fr: 'Numéro : {id}',
+    en: 'Number: {id}',
+  },
+  'الشهيد: {name}': {
+    fr: 'Martyr : {name}',
+    en: 'Martyr: {name}',
+  },
+  'صلة القريب: {relation}': {
+    fr: 'Lien de parenté : {relation}',
+    en: 'Relationship: {relation}',
+  },
+  'نطاق الموافقة: {scope}': {
+    fr: 'Diffusion autorisée : {scope}',
+    en: 'Consent scope: {scope}',
+  },
+  'الحدّ 120 طلباً في الدقيقة لكل عميل. عند تجاوزه يعيد الخادم الحالة 429 مع ترويسة Retry-After. الأخطاء دائماً بالشكل: { error: { code, message } }.': {
+    fr: 'Limite : 120 requêtes par minute et par client. Au-delà, le serveur répond 429 avec l’en-tête Retry-After. Les erreurs ont toujours la forme { error: { code, message } }.',
+    en: 'Limit: 120 requests per minute per client. Beyond it the server answers 429 with a Retry-After header. Errors always have the form { error: { code, message } }.',
+  },
+  // Relations the API gives as free Arabic text.
+  'الأخ': { fr: 'Le frère', en: 'Brother' },
+  'الأخت': { fr: 'La sœur', en: 'Sister' },
+  'صديق الطفولة': { fr: 'Ami·e d’enfance', en: 'Childhood friend' },
 };

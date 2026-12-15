@@ -22,7 +22,7 @@
  * No stock imagery and no generated people: the scene is code-drawn vector.
  */
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import Svg, {
   Circle,
@@ -42,8 +42,6 @@ import { translate } from '../../lib/translate';
 const W = 260;
 const H = 320;
 
-const OLIVE = colors.flame;
-const OLIVE_SOFT = colors.flame2;
 const EMBER = colors.gold;
 const OCHRE = '#d9a96f';
 const LIGHT = '#f3dcb4';
@@ -177,16 +175,12 @@ export function CandleArt({ lit }: { lit: boolean }) {
   const { reduceMotion } = useA11y();
   const { locale } = useLocale();
 
-  const flicker = useRef(new Animated.Value(0.5)).current;
-  const sway = useRef(new Animated.Value(0.5)).current;
-  const core = useRef(new Animated.Value(0.5)).current;
-  const haloPulse = useRef(new Animated.Value(0.5)).current;
-  const ignite = useRef(new Animated.Value(0)).current;
-  const sparks = useRef([
-    new Animated.Value(0),
-    new Animated.Value(0),
-    new Animated.Value(0),
-  ]).current;
+  const [flicker] = useState(() => new Animated.Value(0.5));
+  const [sway] = useState(() => new Animated.Value(0.5));
+  const [core] = useState(() => new Animated.Value(0.5));
+  const [haloPulse] = useState(() => new Animated.Value(0.5));
+  const [ignite] = useState(() => new Animated.Value(0));
+  const [sparks] = useState(() => [0, 1, 2].map(() => new Animated.Value(0)));
 
   useEffect(() => {
     if (!lit || reduceMotion) {

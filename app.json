@@ -2,6 +2,7 @@
   "expo": {
     "name": "أثر",
     "slug": "athar-mobile",
+    "scheme": "athar",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -37,7 +38,22 @@
       ],
       "expo-secure-store",
       "expo-audio",
-      "expo-video"
+      "expo-video",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "تستعمل أثر الكاميرا لقراءة رمز QR الموجود على لوحة النصب التذكاري.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "تستعمل أثر موقعك مرّة واحدة لاقتراح أقرب النصب التذكارية. لا يغادر موقعك هاتفك."
+        }
+      ],
+      "expo-font",
+      "expo-asset"
     ]
   }
 }

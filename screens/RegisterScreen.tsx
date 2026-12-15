@@ -7,7 +7,6 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import {
   Button,
-  Card,
   Chip,
   EmptyState,
   ErrorState,
@@ -19,11 +18,12 @@ import {
   Text,
 } from '../components/ui';
 import { MartyrRow } from '../components/rows';
+import { DateRange, type Period } from '../components/ui/DateRange';
 import { colors, layout, radius, spacing } from '../lib/design-tokens';
 import { api, ApiError } from '../lib/api';
 import { useResource } from '../hooks/useResource';
 import { cache } from '../lib/storage';
-import { formatNumber } from '../lib/format';
+import { formatNumber, formatShortDate } from '../lib/format';
 import { localized } from '../lib/i18n';
 import { useLocale } from '../lib/locale';
 import { translate } from '../lib/translate';
@@ -33,7 +33,7 @@ import type { MartyrSummary } from '../types/api';
 
 type SortKey = 'date_desc' | 'date' | 'name';
 
-const SORTS: Array<{ key: SortKey; label: string }> = [
+const SORTS: { key: SortKey; label: string }[] = [
   { key: 'date_desc', label: 'الأحدث أولاً' },
   { key: 'date', label: 'الأقدم أولاً' },
   { key: 'name', label: 'حسب الاسم' },
@@ -52,8 +52,8 @@ export default function RegisterScreen() {
   const [region, setRegion] = useState<string | undefined>(params?.region);
   const [sort, setSort] = useState<SortKey>('date_desc');
 
-  const from = params?.from;
-  const to = params?.to;
+  const [period, setPeriod] = useState<Period>({ from: params?.from, to: params?.to });
+  const { from, to } = period;
 
   const [items, setItems] = useState<MartyrSummary[]>([]);
   const [total, setTotal] = useState<number | null>(null);
@@ -136,20 +136,31 @@ export default function RegisterScreen() {
   );
 
   useEffect(() => {
-    void fetchPage(1);
+    const timer = setTimeout(() => void fetchPage(1), 0);
+    return () => clearTimeout(timer);
   }, [fetchPage]);
 
-  // Reset scrolling state whenever the tab receives new params from Home/Timeline.
-  useEffect(() => {
+  // Apply the filters sent by Home, Timeline or the map while the tab is open.
+  const [applied, setApplied] = useState(params);
+  if (applied !== params) {
+    setApplied(params);
     if (params?.region !== undefined) setRegion(params.region);
+    if (params?.from !== undefined || params?.to !== undefined) {
+      setPeriod({ from: params.from, to: params.to });
+    }
     if (params?.q !== undefined) {
       setQuery(params.q);
       setDebounced(params.q);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params?.region, params?.q, params?.from, params?.to]);
+  }
 
   const activeRegionName = localized(regions.data?.find((r) => r.code === region)?.name, locale);
+  const resetFilters = () => {
+    setQuery('');
+    setDebounced('');
+    setRegion(undefined);
+    setPeriod({});
+  };
   const hasFilters = Boolean(debounced || region || from || to);
   const showInitialLoading = loading && items.length === 0;
   const showError = error !== null && items.length === 0;
@@ -190,6 +201,8 @@ export default function RegisterScreen() {
         </ScrollView>
       ) : null}
 
+      <DateRange value={period} onChange={setPeriod} />
+
       <View style={styles.sortRow}>
         {SORTS.map((item) => (
           <Chip
@@ -206,17 +219,13 @@ export default function RegisterScreen() {
       <View style={styles.summaryRow}>
         <Text variant="bodySm">
           {total !== null
-            ? `${translate('{n} ملفّ', locale, { n: formatNumber(total) })}${hasFilters ? ` ${translate('مطابق', locale)}` : ''}${activeRegionName ? ` · ${translate('الجهة: {name}', locale, { name: activeRegionName })}` : ''}${from ? ` · ${translate('من {from} إلى {to}', locale, { from, to: to ?? '…' })}` : ''}`
+            ? `${translate('{n} ملفّ', locale, { n: formatNumber(total) })}${hasFilters ? ` ${translate('مطابق', locale)}` : ''}${activeRegionName ? ` · ${translate('الجهة: {name}', locale, { name: activeRegionName })}` : ''}${from || to ? ` · ${translate('من {from} إلى {to}', locale, { from: from ? formatShortDate(from) : '…', to: to ? formatShortDate(to) : '…' })}` : ''}`
             : translate('نتائج البحث', locale)}
         </Text>
         {hasFilters ? (
           <Text
             style={styles.resetLink}
-            onPress={() => {
-              setQuery('');
-              setDebounced('');
-              setRegion(undefined);
-            }}
+            onPress={resetFilters}
             accessibilityRole="button"
           >
             مسح التصفية
@@ -232,16 +241,10 @@ export default function RegisterScreen() {
       ) : items.length === 0 ? (
         <EmptyState
           title="لا توجد نتائج"
-          message="جرّب كتابة الاسم بالعربية أو بالفرنسية، أو أزل تصفية الجهة."
+          message="جرّب كتابة الاسم بالعربية أو بالفرنسية، أو أزل تصفية الجهة أو التاريخ."
           actionLabel={hasFilters ? 'مسح التصفية' : undefined}
           onAction={
-            hasFilters
-              ? () => {
-                  setQuery('');
-                  setDebounced('');
-                  setRegion(undefined);
-                }
-              : undefined
+            hasFilters ? resetFilters : undefined
           }
         />
       ) : (
@@ -303,12 +306,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   resetLink: { color: colors.flame2, fontWeight: '700', fontSize: 13 },
-  filterCard: {
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.md,
-    backgroundColor: colors.soft,
-  },
   moreButton: { marginTop: spacing.sm },
   inlineError: {
     backgroundColor: colors.bgWarn,

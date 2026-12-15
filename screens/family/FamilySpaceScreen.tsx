@@ -8,11 +8,12 @@
  * back to Home, never to the More tab.
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { OfflineBanner, Screen } from '../../components/ui';
 import { colors, spacing } from '../../lib/design-tokens';
 import { useLocale } from '../../lib/locale';
+import { translate } from '../../lib/translate';
 import { useAppNavigation } from '../../navigation/types';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../navigation/types';
@@ -49,9 +50,12 @@ export default function FamilySpaceScreen() {
   const { snapshot } = useFamily();
   const [view, setView] = useState<SpaceView>(() => tabToView(route.params?.tab));
 
-  useEffect(() => {
+  // Another screen can ask for a tab while this one is already open.
+  const [asked, setAsked] = useState(route.params);
+  if (asked !== route.params) {
+    setAsked(route.params);
     if (route.params?.tab) setView(tabToView(route.params.tab));
-  }, [route.params?.tab]);
+  }
 
   const offline = snapshot?.network === 'offline';
   const memberName = snapshot?.access.member?.displayName;
@@ -75,7 +79,7 @@ export default function FamilySpaceScreen() {
               <Pressable
                 onPress={() => setView('myspace')}
                 accessibilityRole="button"
-                accessibilityLabel="مساحتي"
+                accessibilityLabel={translate('مساحتي', locale)}
                 hitSlop={8}
                 style={({ pressed }) => [styles.avatarButton, pressed && styles.pressed]}
               >

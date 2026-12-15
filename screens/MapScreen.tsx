@@ -9,7 +9,7 @@
  */
 
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import {
   Button,
   Card,
@@ -24,13 +24,15 @@ import {
   Text,
 } from '../components/ui';
 import { BarRow } from '../components/rows';
+import { DateRange, type Period } from '../components/ui/DateRange';
 import {
   TunisiaMap,
   type MartyrPoint,
   type MemorialPoint,
 } from '../components/map/TunisiaMap';
 import { colors, spacing } from '../lib/design-tokens';
-import { api } from '../lib/api';
+import { api, SITE_BASE } from '../lib/api';
+import { inRange } from '../lib/date-input';
 import { useResource } from '../hooks/useResource';
 import { formatNumber } from '../lib/format';
 import { localized } from '../lib/i18n';
@@ -51,6 +53,7 @@ export default function MapScreen() {
   const { locale } = useLocale();
   const [selected, setSelected] = useState<string | null>(null);
   const [cluster, setCluster] = useState<MartyrPoint[] | null>(null);
+  const [period, setPeriod] = useState<Period>({});
   const [layers, setLayers] = useState({ martyrs: true, memorials: true, labels: true });
 
   const stats = useResource('stats', () => api.getStats().then((r) => r.data), {
@@ -66,7 +69,7 @@ export default function MapScreen() {
   // One GeoJSON request gives every martyr's real coordinates; the register
   // pages add the names the export intentionally omits.
   const martyrs = useResource<MartyrPoint[]>(
-    'martyrs-geo',
+    'martyrs-geo-dated',
     async () => {
       const geo = await api.exportMartyrsGeoJson();
       const names = new Map<string, { ar: string; fr: string }>();
@@ -85,6 +88,8 @@ export default function MapScreen() {
           id: feature.properties.id,
           nameAr: name?.ar ?? feature.properties.id,
           nameFr: name?.fr ?? '',
+          regionCode: feature.properties.region_code,
+          deathDate: feature.properties.death_date,
           regionAr: feature.properties.region_ar ?? '',
           regionFr: feature.properties.region_fr ?? '',
           latitude: feature.geometry.coordinates[1],
@@ -92,12 +97,25 @@ export default function MapScreen() {
         };
       });
     },
-    { cacheKey: 'martyrs-geo' },
+    { cacheKey: 'martyrs-geo-dated' },
+  );
+
+  const filtered = Boolean(period.from || period.to);
+  const visible = useMemo(
+    () => (martyrs.data ?? []).filter((martyr) => inRange(martyr.deathDate, period.from, period.to)),
+    [martyrs.data, period],
   );
 
   // Official governorate coordinates come from the API, never from guesses.
   const regions = useMemo<RegionPoint[]>(() => {
-    const counts = new Map((stats.data?.by_region ?? []).map((region) => [region.code, region.count]));
+    const counts = new Map<string, number>();
+    if (filtered) {
+      for (const { regionCode } of visible) {
+        if (regionCode) counts.set(regionCode, (counts.get(regionCode) ?? 0) + 1);
+      }
+    } else {
+      for (const region of stats.data?.by_region ?? []) counts.set(region.code, region.count);
+    }
     return (regionsRes.data ?? [])
       .map((region) => ({
         code: region.code,
@@ -107,7 +125,7 @@ export default function MapScreen() {
         longitude: region.longitude,
       }))
       .sort((a, b) => b.count - a.count);
-  }, [regionsRes.data, stats.data, locale]);
+  }, [regionsRes.data, stats.data, filtered, visible, locale]);
 
   const memorials = useMemo<MemorialPoint[]>(
     () =>
@@ -120,11 +138,11 @@ export default function MapScreen() {
     [monuments.data, locale],
   );
 
-  const max = regions[0]?.count ?? 1;
+  const max = regions[0]?.count || 1;
   const selectedRegion = selected
     ? regions.find((region) => region.code === selected) ?? null
     : null;
-  const totalMartyrs = stats.data?.totals.martyrs ?? 0;
+  const totalMartyrs = filtered ? visible.length : (stats.data?.totals.martyrs ?? 0);
 
   const loading = (stats.loading && !stats.data) || (regionsRes.loading && !regionsRes.data);
   const error =
@@ -162,6 +180,14 @@ export default function MapScreen() {
         />
       ) : (
         <>
+          <DateRange
+            value={period}
+            onChange={(next) => {
+              setPeriod(next);
+              setCluster(null);
+            }}
+          />
+
           <View
             style={styles.layerRow}
             accessibilityRole="group"
@@ -170,7 +196,7 @@ export default function MapScreen() {
             <Chip
               label="الشهداء"
               active={layers.martyrs}
-              count={martyrs.data?.length ?? 0}
+              count={visible.length}
               onPress={() => {
                 setLayers((current) => ({ ...current, martyrs: !current.martyrs }));
                 setCluster(null);
@@ -191,7 +217,7 @@ export default function MapScreen() {
 
           <TunisiaMap
             regions={regions}
-            martyrs={layers.martyrs ? (martyrs.data ?? []) : []}
+            martyrs={layers.martyrs ? visible : []}
             memorials={layers.memorials ? memorials : []}
             selectedRegion={selectedRegion}
             showLabels={layers.labels}
@@ -259,7 +285,7 @@ export default function MapScreen() {
                 onPress={() =>
                   navigation.navigate('Tabs', {
                     screen: 'Register',
-                    params: { region: selectedRegion.code },
+                    params: { region: selectedRegion.code, ...period },
                   })
                 }
                 style={styles.activeButton}
@@ -296,6 +322,14 @@ export default function MapScreen() {
             fullWidth
             onPress={() => navigation.navigate('Monuments')}
             style={styles.monumentsButton}
+          />
+          <Button
+            label="الخريطة التفصيلية على OpenStreetMap"
+            variant="ghost"
+            icon="external"
+            fullWidth
+            onPress={() => void Linking.openURL(`${SITE_BASE}/${locale}/map`)}
+            style={styles.webMap}
           />
         </>
       )}
@@ -345,4 +379,5 @@ const styles = StyleSheet.create({
   activeCount: { color: colors.flame2, fontWeight: '700' },
   activeButton: { marginTop: spacing.md },
   monumentsButton: { marginTop: spacing.xl },
+  webMap: { marginTop: spacing.sm },
 });

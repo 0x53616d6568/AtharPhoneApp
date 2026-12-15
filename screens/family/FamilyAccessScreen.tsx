@@ -6,7 +6,7 @@
  * request with a reference and a manual review explanation.
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AccessibilityInfo, Linking, StyleSheet, View } from 'react-native';
 import {
   Badge,
@@ -67,11 +67,15 @@ export default function FamilyAccessScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const saved = access?.request?.relationshipType;
-    if (isRelationKey(saved)) setRelation(saved);
-    if (access?.request?.note) setNote(access.request.note);
-  }, [access?.request?.relationshipType, access?.request?.note]);
+  // Fill the form with the saved request, once, when it arrives.
+  const saved = access?.request;
+  const savedKey = saved ? `${saved.relationshipType}|${saved.note ?? ''}` : null;
+  const [filledWith, setFilledWith] = useState<string | null>(null);
+  if (saved && filledWith !== savedKey) {
+    setFilledWith(savedKey);
+    if (isRelationKey(saved.relationshipType)) setRelation(saved.relationshipType);
+    if (saved.note) setNote(saved.note);
+  }
 
   const editing = status === 'needs_information';
   const showForm = status === 'not_started' || editing;
@@ -343,7 +347,7 @@ export default function FamilyAccessScreen() {
 
       <Text variant="bodySm" style={styles.footnote}>
         {relationText
-          ? `صلتك المختارة: ${relationText}. يمكنك تغييرها قبل الإرسال.`
+          ? translate('صلتك المختارة: {relation}. يمكنك تغييرها قبل الإرسال.', locale, { relation: relationText })
           : 'لا تُشارك هذه الشاشة أيّ معلومة مع أعضاء آخرين.'}
       </Text>
 

@@ -30,7 +30,7 @@ const SIZE_LABEL: Record<TextSize, string> = {
   largest: 'أكبر جداً',
 };
 
-const THEMES: Array<{ mode: ThemeMode; label: string }> = [
+const THEMES: { mode: ThemeMode; label: string }[] = [
   { mode: 'light', label: 'فاتح' },
   { mode: 'dark', label: 'داكن' },
   { mode: 'system', label: 'حسب الجهاز' },

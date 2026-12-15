@@ -18,7 +18,7 @@ import {
   Text,
 } from '../../components/ui';
 import { InfoNote } from '../../components/rows';
-import { colors, radius, spacing } from '../../lib/design-tokens';
+import { colors, spacing } from '../../lib/design-tokens';
 import { useLocale } from '../../lib/locale';
 import { translate } from '../../lib/translate';
 import { confirmAction } from '../../features/family-community/confirm';
@@ -28,7 +28,6 @@ import {
   Monogram,
   PrivateHeader,
   SectionLabel,
-  UserText,
 } from '../../features/family-community/components/primitives';
 import { MessageBubble } from '../../features/family-community/components/cards';
 import { newClientMessageId } from '../../features/family-community/utils';
@@ -279,7 +278,7 @@ export default function FamilyChatScreen() {
         />
         {other ? (
           <Button
-            label={`حظر ${other.displayName}`}
+            label={translate('حظر {name}', locale, { name: other.displayName })}
             variant="danger"
             icon="ban"
             fullWidth

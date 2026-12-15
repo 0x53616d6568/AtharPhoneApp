@@ -24,7 +24,7 @@ type Row = {
   url?: string;
 };
 
-const SECTIONS: Array<{ title: string; rows: Row[] }> = [
+const SECTIONS: { title: string; rows: Row[] }[] = [
   {
     title: 'اللغة وإمكانية الوصول',
     rows: [
@@ -44,6 +44,18 @@ const SECTIONS: Array<{ title: string; rows: Row[] }> = [
         hint: 'الأماكن التي تحفظ الأسماء',
         icon: 'pin',
         screen: 'Monuments',
+      },
+      {
+        label: 'السير في الذاكرة',
+        hint: 'مسار زيارة لأقرب النصب',
+        icon: 'walk',
+        screen: 'Walk',
+      },
+      {
+        label: 'مسح رمز النصب',
+        hint: 'رمز QR على لوحة النصب',
+        icon: 'scan',
+        screen: 'Scan',
       },
       {
         label: 'الخط الزمني',

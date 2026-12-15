@@ -129,7 +129,7 @@ export default function FamilyRequestsScreen() {
       {incoming.length > 0 ? (
         <>
           <SectionLabel hint="يمكنك القبول أو الرفض أو الحظر. لا يُبلَّغ الطرف بالرفض.">
-            وصلت إليك ({incoming.length})
+            {`${translate('وصلت إليك', locale)} (${incoming.length})`}
           </SectionLabel>
           {incoming.map((request) => (
             <RequestCard
@@ -147,7 +147,7 @@ export default function FamilyRequestsScreen() {
       {outgoing.length > 0 ? (
         <>
           <SectionLabel hint="تبقى طلباً حتى يقبل الطرف الآخر. لا يمكن إرسال رسالة قبل ذلك.">
-            أرسلتها ({outgoing.length})
+            {`${translate('أرسلتها', locale)} (${outgoing.length})`}
           </SectionLabel>
           {outgoing.map((request) => (
             <Card key={request.id} style={styles.outgoing}>

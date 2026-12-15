@@ -20,7 +20,6 @@ import {
   DemoPanel,
   InlineError,
   PrivateHeader,
-  UserText,
 } from '../../features/family-community/components/primitives';
 import { ArchMark } from '../../components/identity/ArchMark';
 import LiveFamilyScreen from './LiveFamilyScreen';
@@ -110,10 +109,10 @@ function DemoFamilyGate() {
         <Text variant="h2" style={styles.heroTitle}>
           حديثٌ لا يخرج عن أهله
         </Text>
-        <UserText variant="body" style={styles.heroBody}>
+        <Text variant="body" style={styles.heroBody}>
           مساحة هادئة للعائلات الموثّقة: رسائل ومجموعات وذكريات بين أهلك. لا يراها
           الزوّار، ولا تظهر في البحث أو في السجل العام.
-        </UserText>
+        </Text>
       </View>
 
       <Card style={styles.actionCard}>

@@ -7,7 +7,7 @@
  * faint third of its warmth; lighting warms it up over a slow breath.
  */
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { colors } from '../../lib/design-tokens';
 import { useA11y } from '../../lib/a11y';
@@ -17,7 +17,7 @@ const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 export function VigilGlow({ lit = false }: { lit?: boolean }) {
   const { reduceMotion } = useA11y();
-  const warm = useRef(new Animated.Value(lit ? 1 : 0)).current;
+  const [warm] = useState(() => new Animated.Value(lit ? 1 : 0));
 
   useEffect(() => {
     if (reduceMotion) {

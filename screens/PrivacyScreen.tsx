@@ -14,7 +14,7 @@ import { InfoNote } from '../components/rows';
 import { colors, spacing } from '../lib/design-tokens';
 import { useAppNavigation } from '../navigation/types';
 
-const SECTIONS: Array<{ title: string; body: string }> = [
+const SECTIONS: { title: string; body: string }[] = [
   {
     title: 'ما نجمعه ولماذا',
     body: 'نجمع الحدّ الأدنى: اسمك، وصلتك بالشهيد، وسيلة اتصال واحدة، ثم الشهادة نفسها. الغاية الوحيدة حفظ ذاكرة الشهداء وإبلاغك بما يقرّره المجلس. زيارة المنصّة لا تتطلّب حساباً، ولا نستخدم أيّ متعقّب ولا إعلان.',

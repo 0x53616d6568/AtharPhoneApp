@@ -134,6 +134,14 @@ export default function MonumentScreen() {
               onPress={openDirections}
               style={styles.directions}
             />
+            <Button
+              label="السير في الذاكرة من هنا"
+              variant="ghost"
+              fullWidth
+              icon="walk"
+              onPress={() => navigation.navigate('Walk', { fromSlug: monument.slug })}
+              style={styles.directions}
+            />
           </Card>
 
           <SectionTitle

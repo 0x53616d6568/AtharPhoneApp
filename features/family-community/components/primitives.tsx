@@ -15,7 +15,6 @@ import {
   View,
   type StyleProp,
   type TextProps as RNTextProps,
-  type TextStyle,
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,7 +28,6 @@ import {
 import { ArchMark } from '../../../components/identity/ArchMark';
 import {
   colors,
-  fontSize,
   layout,
   radius,
   spacing,
@@ -39,6 +37,7 @@ import {
 import { FONTS, resolveFont } from '../../../lib/fonts';
 import { useA11y } from '../../../lib/a11y';
 import { useLocale } from '../../../lib/locale';
+import { translate } from '../../../lib/translate';
 import { DEMO_MODE } from '../mock';
 import { useFamily } from '../FamilyProvider';
 import { initials } from '../utils';
@@ -91,11 +90,12 @@ export function UserText({
 /* ----------------------------------------------------------------- seal */
 
 export function PrivateSeal({ light = true }: { light?: boolean }) {
+  const { locale } = useLocale();
   const tint = light ? colors.onFlame : colors.flame2;
   return (
     <View
       style={[styles.seal, { borderColor: tint }]}
-      accessibilityLabel="خاص — للأعضاء الموثّقين"
+      accessibilityLabel={translate('خاص — للأعضاء الموثّقين', locale)}
       accessible
     >
       <Icon name="lock" size={12} color={tint} />
@@ -120,6 +120,7 @@ export function PrivateHeader({
   right?: React.ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const { locale } = useLocale();
   return (
     <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.headerArch} pointerEvents="none">
@@ -130,7 +131,7 @@ export function PrivateHeader({
           <Pressable
             onPress={onBack}
             accessibilityRole="button"
-            accessibilityLabel="رجوع"
+            accessibilityLabel={translate('رجوع', locale)}
             hitSlop={12}
             style={({ pressed }) => [styles.headerBack, pressed && styles.pressed]}
           >
@@ -297,7 +298,7 @@ export function InlineError({ message }: { message: string }) {
 
 /* ----------------------------------------------------------- demo panel */
 
-const ACCESS_LABELS: Array<{ status: FamilyAccessStatus; label: string }> = [
+const ACCESS_LABELS: { status: FamilyAccessStatus; label: string }[] = [
   { status: 'not_authenticated', label: 'غير مسجّل' },
   { status: 'not_started', label: 'لم يبدأ' },
   { status: 'pending_review', label: 'قيد المراجعة' },
@@ -314,12 +315,13 @@ const ACCESS_LABELS: Array<{ status: FamilyAccessStatus; label: string }> = [
  */
 export function DemoPanel() {
   const { snapshot, setDemoAccess, setNetwork, resetDemo } = useFamily();
+  const { locale } = useLocale();
   if (!DEMO_MODE || !snapshot) return null;
   const activeStatus = snapshot.access.status;
   const offline = snapshot.network === 'offline';
 
   return (
-    <View style={styles.demo} accessibilityLabel="أدوات العرض التجريبي">
+    <View style={styles.demo} accessibilityLabel={translate('أدوات العرض التجريبي', locale)}>
       <View style={styles.demoHead}>
         <Icon name="code" size={14} color={colors.goldInk} />
         <Text variant="caption" style={styles.demoTitle}>
@@ -338,7 +340,7 @@ export function DemoPanel() {
               onPress={() => void setDemoAccess(item.status)}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
-              accessibilityLabel={`محاكاة الحالة: ${item.label}`}
+              accessibilityLabel={translate('محاكاة الحالة: {state}', locale, { state: translate(item.label, locale) })}
               style={[styles.demoChip, active && styles.demoChipActive]}
             >
               <Text variant="caption" style={[styles.demoChipLabel, active && styles.demoChipLabelActive]}>
@@ -353,7 +355,7 @@ export function DemoPanel() {
           onPress={() => void setNetwork(offline ? 'online' : 'offline')}
           accessibilityRole="button"
           accessibilityState={{ selected: offline }}
-          accessibilityLabel="محاكاة انقطاع الشبكة"
+          accessibilityLabel={translate('محاكاة انقطاع الشبكة', locale)}
           style={[styles.demoChip, offline && styles.demoChipActive]}
         >
           <Text variant="caption" style={[styles.demoChipLabel, offline && styles.demoChipLabelActive]}>
@@ -363,7 +365,7 @@ export function DemoPanel() {
         <Pressable
           onPress={() => void resetDemo()}
           accessibilityRole="button"
-          accessibilityLabel="إعادة تعيين بيانات العرض"
+          accessibilityLabel={translate('إعادة تعيين بيانات العرض', locale)}
           style={styles.demoChip}
         >
           <Text variant="caption" style={styles.demoChipLabel}>

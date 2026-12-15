@@ -31,6 +31,7 @@ import { useLocale } from '../lib/locale';
 import { relationLabel } from '../lib/strings';
 import { translate } from '../lib/translate';
 import { useAppNavigation, type RootStackParamList } from '../navigation/types';
+import type { GalleryItem as GalleryPicture } from '../types/api';
 
 type MartyrRoute = RouteProp<RootStackParamList, 'Martyr'>;
 
@@ -287,11 +288,7 @@ export default function MartyrScreen() {
   );
 }
 
-function Gallery({
-  images,
-}: {
-  images: Array<{ kind: string; url: string | null; caption: { ar: string } }>;
-}) {
+function Gallery({ images }: { images: GalleryPicture[] }) {
   return (
     <View style={styles.galleryGrid}>
       {images.map((image, index) => (
@@ -301,19 +298,17 @@ function Gallery({
   );
 }
 
-function GalleryItem({
-  item,
-}: {
-  item: { kind: string; url: string | null; caption: { ar: string } };
-}) {
+function GalleryItem({ item }: { item: GalleryPicture }) {
   const [failed, setFailed] = useState(false);
+  const { locale } = useLocale();
+  const caption = localized(item.caption, locale);
 
   if (!item.url || failed) {
     return (
       <View style={[styles.galleryItem, styles.galleryFallback]}>
         <Icon name="doc" size={22} color={colors.mute} />
         <Text variant="caption" style={styles.galleryCaption} numberOfLines={2}>
-          {item.caption?.ar || 'وثيقة'}
+          {caption || 'وثيقة'}
         </Text>
       </View>
     );
@@ -325,12 +320,12 @@ function GalleryItem({
         source={{ uri: item.url }}
         style={styles.galleryImage}
         onError={() => setFailed(true)}
-        accessibilityLabel={item.caption?.ar}
+        accessibilityLabel={caption}
         accessibilityIgnoresInvertColors
       />
-      {item.caption?.ar ? (
+      {caption ? (
         <Text variant="caption" style={styles.galleryCaption} numberOfLines={2}>
-          {item.caption.ar}
+          {caption}
         </Text>
       ) : null}
     </View>

@@ -19,10 +19,10 @@ import { DemoNote, InfoNote } from '../components/rows';
 import { useLocale } from '../lib/locale';
 import { translate } from '../lib/translate';
 import { API_BASE, SITE_BASE, openData } from '../lib/api';
-import { colors, radius, spacing } from '../lib/design-tokens';
+import { colors, spacing } from '../lib/design-tokens';
 import { useAppNavigation } from '../navigation/types';
 
-const ENDPOINTS: Array<{ path: string; title: string; body: string }> = [
+const ENDPOINTS: { path: string; title: string; body: string }[] = [
   {
     path: '/martyrs',
     title: 'البحث في السجل',
@@ -37,7 +37,7 @@ const ENDPOINTS: Array<{ path: string; title: string; body: string }> = [
   { path: '/openapi.json', title: 'وصف الواجهة', body: 'OpenAPI 3.1 كامل، تُشتقّ منه هذه الصفحة.' },
 ];
 
-const DOWNLOADS: Array<{ label: string; url: string }> = [
+const DOWNLOADS: { label: string; url: string }[] = [
   { label: 'السجل — CSV', url: openData.martyrsCsv },
   { label: 'السجل — JSON', url: openData.martyrsJson },
   { label: 'السجل — GeoJSON', url: openData.martyrsGeoJson },
@@ -114,8 +114,7 @@ export default function DevelopersScreen() {
 
       <InfoNote>
         <Text variant="caption">
-          الحدّ 120 طلباً في الدقيقة لكل عميل. عند تجاوزه يعيد الخادم الحالة 429 مع ترويسة
-          Retry-After. الأخطاء دائماً بالشكل: {'{ error: { code, message } }'}.
+          {'الحدّ 120 طلباً في الدقيقة لكل عميل. عند تجاوزه يعيد الخادم الحالة 429 مع ترويسة Retry-After. الأخطاء دائماً بالشكل: { error: { code, message } }.'}
         </Text>
       </InfoNote>
 

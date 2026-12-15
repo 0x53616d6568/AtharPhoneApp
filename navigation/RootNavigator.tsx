@@ -24,6 +24,8 @@ import MoreScreen from '../screens/MoreScreen';
 import MartyrScreen from '../screens/MartyrScreen';
 import MonumentsScreen from '../screens/MonumentsScreen';
 import MonumentScreen from '../screens/MonumentScreen';
+import WalkScreen from '../screens/WalkScreen';
+import ScanScreen from '../screens/ScanScreen';
 import TimelineScreen from '../screens/TimelineScreen';
 import TestifyScreen from '../screens/TestifyScreen';
 import TrackScreen from '../screens/TrackScreen';
@@ -121,6 +123,8 @@ export function RootNavigator() {
       <Stack.Screen name="Martyr" component={MartyrScreen} />
       <Stack.Screen name="Monuments" component={MonumentsScreen} />
       <Stack.Screen name="Monument" component={MonumentScreen} />
+      <Stack.Screen name="Walk" component={WalkScreen} />
+      <Stack.Screen name="Scan" component={ScanScreen} />
       <Stack.Screen name="Timeline" component={TimelineScreen} />
       <Stack.Screen name="Testify" component={TestifyScreen} />
       <Stack.Screen name="Track" component={TrackScreen} />

@@ -91,8 +91,8 @@ export default function FamilyBlockedScreen() {
       {error ? <InlineError message={error} /> : null}
 
       <SectionLabel hint="القائمة خاصة بك وحدك.">
-        المحظورون ({snapshot.blocked.length})
-      </SectionLabel>
+            {`${translate('المحظورون', locale)} (${snapshot.blocked.length})`}
+          </SectionLabel>
 
       {snapshot.blocked.length === 0 ? (
         <EmptyState

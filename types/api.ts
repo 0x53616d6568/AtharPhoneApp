@@ -7,7 +7,7 @@
 /** Arabic is always present; French/English may be empty strings. */
 export type Bilingual = { ar: string; fr: string };
 export type Trilingual = { ar: string; fr: string; en: string };
-export type PartialTrilingual = { ar: string; fr?: string; en?: string };
+export type PartialTrilingual = { ar: string; fr?: string | null; en?: string | null };
 
 export type Coordinates = { latitude: number; longitude: number };
 
@@ -39,7 +39,8 @@ export type MartyrSummary = {
 export type GalleryItem = {
   kind: 'portrait' | 'photo' | 'document';
   url: string | null;
-  caption: { ar: string };
+  /** French and English may be missing: `localized()` then shows the Arabic. */
+  caption: PartialTrilingual;
 };
 
 export type Testimony = {
@@ -95,7 +96,7 @@ export type Paginated<T> = {
 export type MonumentBase = {
   slug: string;
   name: Trilingual;
-  address: { ar: string };
+  address: PartialTrilingual;
   coordinates: Coordinates;
   region: RegionRef | null;
   photo_url: string | null;
@@ -105,6 +106,8 @@ export type MonumentBase = {
 /** List item — `/monuments` adds the count and the API URL. */
 export type MonumentSummary = MonumentBase & {
   martyr_count: number;
+  /** Address printed as a QR code beside the memorial. Absent from older servers. */
+  qr_url?: string;
   url: string;
 };
 
@@ -142,9 +145,9 @@ export type Stats = {
     testimonies: number;
     candles: number;
   };
-  by_region: Array<{ code: string; name: Trilingual; count: number }>;
-  by_day: Array<{ date: string; count: number }>;
-  by_age: Array<{ band: string; count: number | null }>;
+  by_region: { code: string; name: Trilingual; count: number }[];
+  by_day: { date: string; count: number }[];
+  by_age: { band: string; count: number | null }[];
 };
 
 /** One martyr of the public GeoJSON export: real death coordinates, no personal names. */

@@ -11,7 +11,7 @@ import { useLocale } from '../../../lib/locale';
 import { translate } from '../../../lib/translate';
 import { useAppNavigation } from '../../../navigation/types';
 import { useFamily } from '../../../features/family-community/FamilyProvider';
-import { ArchPanel, SectionLabel, UserText } from '../../../features/family-community/components/primitives';
+import { ArchPanel, SectionLabel } from '../../../features/family-community/components/primitives';
 import { StoryCard } from '../../../features/family-community/components/cards';
 
 export function CommunityPanel() {
@@ -95,10 +95,10 @@ export function CommunityPanel() {
 
       <View style={styles.privacy}>
         <Icon name="lock" size={13} color={colors.mute} />
-        <UserText variant="bodySm" style={styles.privacyText}>
+        <Text variant="bodySm" style={styles.privacyText}>
           ما تكتبه هنا لا يظهر للزوار ولا في صفحات الشهداء. نقل أيّ مشاركة إلى السجل
           العام يحتاج موافقة منفصلة ومراجعة المؤسسة.
-        </UserText>
+        </Text>
       </View>
     </View>
   );

@@ -29,13 +29,13 @@ import {
 } from '../../../features/family-community/components/primitives';
 import { PostStatus } from '../../../features/family-community/components/cards';
 
-const LINKS: Array<{
+const LINKS: {
   key: string;
   label: string;
   hint: string;
   icon: string;
   route: 'FamilySettings' | 'FamilyBlocked' | 'FamilyGuidelines';
-}> = [
+}[] = [
   {
     key: 'settings',
     label: 'الخصوصية والإشعارات',

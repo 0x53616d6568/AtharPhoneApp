@@ -6,6 +6,7 @@
  * Darija is intentionally absent until Tunisian reviewers write it.
  */
 
+import { translate } from './translate';
 import { makeT, type Copy, type Locale } from './i18n';
 
 const navCopy = {
@@ -96,7 +97,10 @@ export type RelationKey = keyof typeof relationCopy;
 export function relationLabel(locale: Locale, key: string | null | undefined): string {
   if (!key) return '';
   const t = makeT(relationCopy, locale);
-  return key in relationCopy ? t(key as RelationKey) : key;
+  if (key in relationCopy) return t(key as RelationKey);
+  // The public API gives the relation as Arabic text: find the entry it names.
+  const named = Object.entries(relationCopy).find(([, copy]) => copy.ar === key.trim());
+  return named ? t(named[0] as RelationKey) : translate(key.trim(), locale);
 }
 
 const scopeCopy: Copy<'public' | 'researchers' | 'archive'> = {

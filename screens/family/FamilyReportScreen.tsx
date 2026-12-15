@@ -35,7 +35,7 @@ import type { FamilyReasonCode } from '../../features/family-community/types';
 
 type ReportRoute = RouteProp<RootStackParamList, 'FamilyReport'>;
 
-const REASONS: Array<{ code: FamilyReasonCode; label: string; hint: string }> = [
+const REASONS: { code: FamilyReasonCode; label: string; hint: string }[] = [
   {
     code: 'harassment',
     label: 'مضايقة أو تهديد',

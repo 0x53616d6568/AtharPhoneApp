@@ -5,6 +5,7 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
+  Button,
   Chip,
   EmptyState,
   ErrorState,
@@ -15,7 +16,7 @@ import {
   Text,
 } from '../components/ui';
 import { MonumentRow } from '../components/rows';
-import { colors, spacing } from '../lib/design-tokens';
+import { spacing } from '../lib/design-tokens';
 import { api } from '../lib/api';
 import { useResource } from '../hooks/useResource';
 import { formatNumber } from '../lib/format';
@@ -75,6 +76,11 @@ export default function MonumentsScreen() {
 
       {monuments.fromCache ? <StaleBanner /> : null}
 
+      <View style={styles.actions}>
+        <Button label="السير في الذاكرة" icon="walk" variant="outline" onPress={() => navigation.navigate('Walk')} style={styles.action} />
+        <Button label="مسح رمز النصب" icon="scan" variant="outline" onPress={() => navigation.navigate('Scan')} style={styles.action} />
+      </View>
+
       {availableRegions.length > 0 ? (
         <ScrollView
           horizontal
@@ -126,4 +132,6 @@ const styles = StyleSheet.create({
   lede: { marginBottom: spacing.md },
   chipScroll: { marginHorizontal: -20, marginBottom: spacing.md },  chipRow: { gap: spacing.sm, paddingHorizontal: 20, paddingVertical: spacing.xs },
   list: { marginTop: spacing.xs },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
+  action: { flexGrow: 1 },
 });

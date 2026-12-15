@@ -22,7 +22,7 @@ import { publicWrite } from '../lib/public-write';
 import { useLocale } from '../lib/locale';
 import { useAppNavigation } from '../navigation/types';
 
-const STATUSES: Array<{ key: string; label: string; body: string; tone: 'neutral' | 'gold' | 'ok' | 'flame' }> = [
+const STATUSES: { key: string; label: string; body: string; tone: 'neutral' | 'gold' | 'ok' | 'flame' }[] = [
   { key: 'proposed', label: 'مُقترح', body: 'وصلت الشهادة وتنتظر أن تدخل المراجعة.', tone: 'neutral' },
   { key: 'in_review', label: 'قيد المراجعة', body: 'تقرأها المؤسسة للتثبّت من الوقائع والموافقة.', tone: 'gold' },
   { key: 'published', label: 'منشور', body: 'ظهرت في ملفّ الشهيد بعد الموافقة.', tone: 'ok' },

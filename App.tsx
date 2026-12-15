@@ -16,6 +16,7 @@ import { LocaleProvider, useLocale } from './lib/locale';
 import { A11yProvider } from './lib/a11y';
 import { FONT_ASSETS } from './lib/fonts';
 import { applySavedTheme, type Scheme } from './lib/theme';
+import { linking } from './navigation/linking';
 import { FamilyProvider } from './features/family-community/FamilyProvider';
 
 type NavModule = typeof import('./navigation/RootNavigator');
@@ -30,7 +31,12 @@ function Shell({ nav }: { nav: NavModule }) {
 
   return (
     <View style={[{ flex: 1 }, direction]}>
-      <NavigationContainer ref={navigationRef} theme={appTheme}>
+      <NavigationContainer
+        ref={navigationRef}
+        theme={appTheme}
+        // In a browser the address bar belongs to the website.
+        linking={Platform.OS === 'web' ? undefined : linking}
+      >
         <RootNavigator />
       </NavigationContainer>
     </View>

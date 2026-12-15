@@ -19,7 +19,7 @@ import {
   Text,
 } from '../../components/ui';
 import { InfoNote } from '../../components/rows';
-import { colors, radius, spacing } from '../../lib/design-tokens';
+import { colors, spacing } from '../../lib/design-tokens';
 import { storage } from '../../lib/storage';
 import { useLocale } from '../../lib/locale';
 import { translate } from '../../lib/translate';
@@ -32,7 +32,6 @@ import {
   PrivateHeader,
   SectionLabel,
   ToggleRow,
-  UserText,
 } from '../../features/family-community/components/primitives';
 import type { FamilyAudienceType } from '../../features/family-community/types';
 import { useAppNavigation, type RootStackParamList } from '../../navigation/types';
@@ -340,9 +339,9 @@ export default function FamilyComposerScreen() {
           ومراجعة المؤسسة.
         </Text>
       </InfoNote>
-      <UserText variant="bodySm" style={styles.foot}>
+      <Text variant="bodySm" style={styles.foot}>
         كل ما تكتبه يبقى ملكك. يمكنك حذف مشاركتك من صفحتها بعد النشر.
-      </UserText>
+      </Text>
     </Screen>
   );
 }

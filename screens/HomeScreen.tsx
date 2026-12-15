@@ -25,13 +25,13 @@ import flagCrowdImage from '../assets/demo/flag-crowd.jpg';
 import { useAppNavigation } from '../navigation/types';
 import type { TabParamList } from '../navigation/types';
 
-const ENTRIES: Array<{
+const ENTRIES: {
   tab?: keyof TabParamList;
   screen?: 'Testify';
   title: string;
   body: string;
   icon: string;
-}> = [
+}[] = [
   {
     tab: 'Register',
     title: 'ابحث في السجل',
@@ -78,7 +78,7 @@ export default function HomeScreen() {
   // The archive's own memorial photographs, one per image, honestly labelled.
   const memoryImages = useMemo(() => {
     const seen = new Set<string>();
-    const list: Array<{ slug: string; name: string; photo: string }> = [];
+    const list: { slug: string; name: string; photo: string }[] = [];
     for (const monument of monuments.data ?? []) {
       if (!monument.photo_url || seen.has(monument.photo_url)) continue;
       seen.add(monument.photo_url);

@@ -16,7 +16,7 @@ import {
   Text,
 } from '../../components/ui';
 import { InfoNote } from '../../components/rows';
-import { colors, radius, spacing } from '../../lib/design-tokens';
+import { colors, spacing } from '../../lib/design-tokens';
 import { useLocale } from '../../lib/locale';
 import { translate } from '../../lib/translate';
 import { confirmAction } from '../../features/family-community/confirm';
@@ -241,7 +241,7 @@ export default function FamilyGroupScreen() {
           )}
 
           <SectionLabel hint="تظهر الأسماء لأعضاء المجموعة فقط.">
-            الأعضاء ({group.members.length})
+            {`${translate('الأعضاء', locale)} (${group.members.length})`}
           </SectionLabel>
           <Card style={styles.members}>
             {otherMembers.map((member, index) => (

@@ -1,0 +1,1 @@
+ALTER TABLE "family_factors" ADD COLUMN "recovery_hashes" text[] DEFAULT '{}' NOT NULL;

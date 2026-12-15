@@ -8,6 +8,55 @@
       "when": 1797268707925,
       "tag": "0000_brainy_paper_doll",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797287964930,
+      "tag": "0001_family_credentials",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797293358224,
+      "tag": "0002_family_review",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797293535979,
+      "tag": "0003_family_mfa",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797293836663,
+      "tag": "0004_family_recovery",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797294704992,
+      "tag": "0005_family_media_and_recovery",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797300115080,
+      "tag": "0006_family_upload_budget",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797304284341,
+      "tag": "0007_family_reference_codes",
+      "breakpoints": true
     }
   ]
 }

@@ -23,8 +23,13 @@ import {
   UserText,
 } from '../../features/family-community/components/primitives';
 import { ArchMark } from '../../components/identity/ArchMark';
+import LiveFamilyScreen from './LiveFamilyScreen';
 
 export default function FamilyGateScreen() {
+  return process.env.EXPO_PUBLIC_FAMILY_LIVE === 'true' ? <LiveFamilyScreen /> : <DemoFamilyGate />;
+}
+
+function DemoFamilyGate() {
   const navigation = useAppNavigation();
   const { snapshot, signIn } = useFamily();
   const { locale } = useLocale();

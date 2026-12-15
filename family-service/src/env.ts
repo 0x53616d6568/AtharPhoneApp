@@ -6,7 +6,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4310),
   DATABASE_URL: z.string().min(1).optional(),
   CORS_ORIGINS: z.string().default(''),
-  SESSION_TTL_HOURS: z.coerce.number().int().positive().default(720),
+  SESSION_TTL_HOURS: z.coerce.number().int().positive().default(8),
 });
 
 export type Env = z.infer<typeof envSchema>;

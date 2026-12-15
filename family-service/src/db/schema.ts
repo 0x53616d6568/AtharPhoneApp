@@ -8,6 +8,7 @@
  */
 
 import {
+  type AnyPgColumn,
   boolean,
   index,
   integer,
@@ -89,6 +90,12 @@ export const familyMembers = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     displayName: text('display_name').notNull(),
+    requiresReference: boolean('requires_reference').notNull().default(false),
+    joinedThroughMemberId: uuid('joined_through_member_id').references((): AnyPgColumn => familyMembers.id, { onDelete: 'set null' }),
+    loginKey: text('login_key').unique(),
+    passwordHash: text('password_hash'),
+    contactPhone: text('contact_phone'),
+    memorialPublicId: text('memorial_public_id'),
     relationship: text('relationship').notNull().default(''),
     locale: text('locale').notNull().default('ar'),
     status: familyAccessStatus('status').notNull().default('pending_review'),
@@ -100,6 +107,49 @@ export const familyMembers = pgTable(
   },
   (t) => [index('family_members_status_idx').on(t.status)],
 );
+
+export const familyReferenceCodes = pgTable('family_reference_codes', {
+  issuerId: uuid('issuer_id').primaryKey().references(() => familyMembers.id, { onDelete: 'cascade' }),
+  codeHash: text('code_hash').notNull().unique(),
+  memorialPublicId: text('memorial_public_id').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  usedAt: timestamp('used_at', { withTimezone: true }),
+});
+
+export const familyMemories = pgTable('family_memories', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  memberId: uuid('member_id').notNull().references(() => familyMembers.id, { onDelete: 'cascade' }),
+  body: text('body').notNull(),
+  sharedAt: timestamp('shared_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, t => [index('family_memories_member_idx').on(t.memberId, t.createdAt)]);
+
+export const familyMemoryMedia = pgTable('family_memory_media', {
+  memoryId: uuid('memory_id').primaryKey().references(() => familyMemories.id, { onDelete: 'cascade' }),
+  mime: text('mime').notNull(),
+  ciphertext: text('ciphertext').notNull(),
+});
+
+export const familyMediaUploads = pgTable('family_media_uploads', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  memberId: uuid('member_id').notNull().references(() => familyMembers.id, { onDelete: 'cascade' }),
+  bytes: integer('bytes').notNull(),
+  uploadedAt: timestamp('uploaded_at', { withTimezone: true }).notNull().defaultNow(),
+}, t => [index('family_media_uploads_member_time_idx').on(t.memberId, t.uploadedAt)]);
+
+export const familyRecoveryGrants = pgTable('family_recovery_grants', {
+  memberId: uuid('member_id').primaryKey().references(() => familyMembers.id, { onDelete: 'cascade' }),
+  tokenHash: text('token_hash').notNull().unique(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+});
+
+export const familyFactors = pgTable('family_factors', {
+  memberId: uuid('member_id').primaryKey().references(() => familyMembers.id, { onDelete: 'cascade' }),
+  secret: text('secret').notNull(),
+  enabled: boolean('enabled').notNull().default(false),
+  lastStep: integer('last_step').notNull().default(-1),
+  recoveryHashes: text('recovery_hashes').array().notNull().default([]),
+});
 
 export const familySessions = pgTable(
   'family_sessions',
@@ -123,6 +173,7 @@ export const familyAccessRequests = pgTable(
       .references(() => familyMembers.id, { onDelete: 'cascade' }),
     status: familyAccessStatus('status').notNull().default('pending_review'),
     relationshipType: text('relationship_type').notNull(),
+    memorialPublicId: text('memorial_public_id'),
     note: text('note').notNull().default(''),
     reference: text('reference').notNull().unique(),
     reviewerNote: text('reviewer_note').notNull().default(''),

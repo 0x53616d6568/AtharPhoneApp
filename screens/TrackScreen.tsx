@@ -1,10 +1,8 @@
 /**
- * Track a testimony — what the tracking code does, the four statuses, and
- * the way to the official tracking page (the register exposes no public
- * tracking endpoint).
+ * Public testimony status and consent withdrawal using a tracking code.
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import {
   Badge,
@@ -20,7 +18,7 @@ import {
 import { InfoNote } from '../components/rows';
 import { colors, radius, spacing } from '../lib/design-tokens';
 import { SITE_BASE } from '../lib/api';
-import { storage } from '../lib/storage';
+import { publicWrite } from '../lib/public-write';
 import { useLocale } from '../lib/locale';
 import { useAppNavigation } from '../navigation/types';
 
@@ -31,29 +29,37 @@ const STATUSES: Array<{ key: string; label: string; body: string; tone: 'neutral
   { key: 'rejected', label: 'مرفوض', body: 'لم تُنشر، مع إمكانية طلب توضيح من المؤسسة.', tone: 'flame' },
 ];
 
-const LAST_CODE_KEY = 'last-tracking-code';
-
 export default function TrackScreen() {
   const navigation = useAppNavigation();
   const { locale } = useLocale();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [contact, setContact] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState('');
+  const [confirmWithdrawal, setConfirmWithdrawal] = useState(false);
+  const t = (ar: string, fr: string, en: string) => ({ ar, fr, en })[locale];
 
-  useEffect(() => {
-    void storage.get<string>(LAST_CODE_KEY).then((value) => {
-      if (value) setCode(value);
-    });
-  }, []);
-
-  const openTracker = async () => {
+  const send = async (action: 'track' | 'withdraw') => {
     const clean = code.trim().toUpperCase();
-    if (clean.length < 6) {
+    if (!/^[A-Z0-9]{6,16}$/.test(clean)) {
       setError('رمز التتبّع يتكوّن من ستّة أحرف أو أرقام على الأقلّ.');
       return;
     }
     setError(null);
-    await storage.set(LAST_CODE_KEY, clean);
-    void Linking.openURL(`${SITE_BASE}/${locale}/track`);
+    setResult('');
+    setConfirmWithdrawal(false);
+    setBusy(true);
+    try {
+      const response = await publicWrite<{ status?: string; withdrawnAt?: string; done?: boolean }>('/api/testimonies/status',
+        { action, code: clean, ...(action === 'withdraw' ? { contact, locale } : {}) });
+      if (response.done || response.withdrawnAt) {
+        setContact('');
+        setResult(t('سُحبت الموافقة.', 'Consentement retiré.', 'Consent withdrawn.'));
+      } else setResult(STATUSES.find(item => item.key === response.status)?.label ?? '');
+    } catch {
+      setError(t('تعذّر التحقّق. راجع الرمز والبيانات.', 'Vérifiez le code et les informations.', 'Check the code and your details, then try again.'));
+    } finally { setBusy(false); }
   };
 
   return (
@@ -79,19 +85,21 @@ export default function TrackScreen() {
             setCode(value.toUpperCase());
             setError(null);
           }}
-          placeholder="مثال: ATH-7K2QX"
+          placeholder="7K2QX3NZ"
+          maxLength={16}
           autoCapitalize="characters"
           autoCorrect={false}
           error={error}
           help="الرمز يظهر في رسالة التأكيد بعد الإرسال."
         />
-        <Button label="فتح صفحة المتابعة" fullWidth icon="external" onPress={() => void openTracker()} />
+        <Button label={t('عرض الحالة', 'Voir le statut', 'Check status')} disabled={busy} fullWidth onPress={() => void send('track')} />
+        {result ? <Text accessibilityRole="alert">{result}</Text> : null}
+        <Button label="فتح صفحة المتابعة" variant="outline" icon="external" onPress={() => void Linking.openURL(`${SITE_BASE}/${locale}/track`)} />
       </Card>
 
       <InfoNote>
         <Text variant="caption">
-          صفحة المتابعة تعمل داخل الموقع الرسمي، لأنّ التحقّق من الرمز مرتبط بجلسة الإرسال
-          وببيانات الاتصال التي قدّمتها. لا تحتفظ المنصّة برموز التتبّع في الواجهة المفتوحة.
+          احتفظ برمز التتبّع في مكان آمن.
         </Text>
       </InfoNote>
 
@@ -115,6 +123,12 @@ export default function TrackScreen() {
           سحب الموافقة يزيل الشهادة فوراً من الصفحات العلنية. للتحقّق من الهوية، يُطلب منك
           الرمز ووسيلة الاتصال التي قدّمتها عند الإرسال.
         </Text>
+        <Field label={t('وسيلة الاتصال الأصلية', 'Coordonnées utilisées lors du dépôt', 'Contact used when submitting')}
+          value={contact} onChangeText={setContact} autoCapitalize="none" maxLength={254} />
+        <Button label={confirmWithdrawal ? t('تأكيد سحب الموافقة', 'Confirmer le retrait', 'Confirm withdrawal')
+          : t('سحب الموافقة', 'Retirer le consentement', 'Withdraw consent')} disabled={busy || !contact.trim()}
+          onPress={() => confirmWithdrawal ? void send('withdraw') : setConfirmWithdrawal(true)} />
+        {confirmWithdrawal && <Button label={t('إلغاء', 'Annuler', 'Cancel')} variant="ghost" onPress={() => setConfirmWithdrawal(false)} />}
         <Button
           label="حماية المعطيات الشخصية"
           variant="ghost"

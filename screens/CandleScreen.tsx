@@ -1,8 +1,4 @@
-/**
- * Memorial candle — a moment of remembrance. Lights are kept on this device
- * (the public register's candles are recorded on the website, which the
- * read-only API does not expose), and the message can be shared.
- */
+/** Public memorial candles and a separate daily candle on this device. */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Share, StyleSheet, View } from 'react-native';
@@ -22,6 +18,7 @@ import { VigilGlow } from '../components/candle/VigilGlow';
 import { InfoNote } from '../components/rows';
 import { colors, radius, spacing } from '../lib/design-tokens';
 import { api } from '../lib/api';
+import { publicWrite } from '../lib/public-write';
 import { useResource } from '../hooks/useResource';
 import { formatNumber, formatShortDate } from '../lib/format';
 import { useLocale } from '../lib/locale';
@@ -58,6 +55,9 @@ export default function CandleScreen() {
   const [justLit, setJustLit] = useState<LocalCandle | null>(null);
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [publicNotice, setPublicNotice] = useState('');
+  const t = (ar: string, fr: string, en: string) => ({ ar, fr, en })[locale];
   const busyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const stats = useResource('stats', () => api.getStats().then((r) => r.data), {
@@ -108,6 +108,25 @@ export default function CandleScreen() {
     busyTimer.current = setTimeout(() => setBusy(false), 700);
   }, [busy, ready, contextLitToday, history, totalLit, martyrId, martyrName, message, locale]);
 
+  async function lightPublic() {
+    setSending(true);
+    setPublicNotice('');
+    try {
+      const result = await publicWrite<{ ok: boolean; pending?: boolean }>('/api/candles', {
+        publicId: martyrId ?? undefined, locale, message: message.trim() || undefined,
+      });
+      if (!result.ok) throw Error('candle');
+      setPublicNotice(result.pending
+        ? t('أُرسلت الرسالة للمراجعة.', 'Message envoyé pour examen.', 'Your message was sent for review.')
+        : t('سُجّلت شمعتك.', 'Votre bougie a été enregistrée.', 'Your candle was recorded.'));
+      stats.reload();
+    } catch (error) {
+      setPublicNotice(error instanceof Error && error.message === '409'
+        ? t('شمعتك ما زالت مضاءة.', 'Votre bougie brille encore.', 'Your candle is still shining.')
+        : t('تعذّر تأكيد تسجيل الشمعة.', 'Enregistrement non confirmé.', 'Could not confirm your candle.'));
+    } finally { setSending(false); }
+  }
+
   const share = useCallback(async () => {
     const target = martyrName
       ? translate('لـ{name}', locale, { name: martyrName })
@@ -143,7 +162,7 @@ export default function CandleScreen() {
           29 يوماً · 17 ديسمبر 2010 — 14 جانفي 2011
         </Text>
         <Text variant="caption" style={styles.vigilNote}>
-          تُحفظ الشموع المضاءة هنا على هذا الجهاز، ولا تُرسل إلى السجل العام.
+          تُعرض رسائل شموع السجل العام بعد المراجعة.
         </Text>
       </View>
 
@@ -161,7 +180,16 @@ export default function CandleScreen() {
         />
 
         <Button
-          label={contextLitToday ? 'أُشعلت اليوم' : 'أشعل الشمعة'}
+          label={t('أشعل شمعة في السجل', 'Allumer dans le registre', 'Light a candle in the register')}
+          disabled={sending}
+          onPress={() => void lightPublic()}
+          fullWidth
+          icon="candle"
+        />
+        {publicNotice ? <Text accessibilityRole="alert">{publicNotice}</Text> : null}
+        <Button
+          label={contextLitToday ? 'أُشعلت اليوم' : 'أشعل شمعة على هذا الجهاز'}
+          variant="outline"
           onPress={() => {
             void light();
           }}
@@ -195,8 +223,7 @@ export default function CandleScreen() {
 
       <InfoNote>
         <Text variant="caption">
-          الشموع المضاءة هنا تُحفظ على جهازك. أمّا عدّاد الشموع في السجل العام فيُحدَّث من
-          الموقع، ولا تتيح الواجهة المفتوحة تسجيل شمعة من تطبيق آخر.
+          يمكنك إضاءة شمعة في السجل العام أو الاحتفاظ بها على جهازك.
         </Text>
       </InfoNote>
 

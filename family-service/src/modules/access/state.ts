@@ -24,12 +24,15 @@ export type MemberDto = {
   displayName: string;
   relationship?: string;
   verifiedAt?: string | null;
+  memorialPublicId?: string | null;
+  requiresReference?: boolean;
 };
 
 export type AccessRequestDto = {
   id: string;
   status: RequestStatus;
   relationshipType: string;
+  memorialPublicId?: string | null;
   submittedAt: string;
   reference: string;
   note?: string;
@@ -49,6 +52,8 @@ export type SessionMember = {
   relationship: string;
   status: AccessStatus;
   verifiedAt: Date | null;
+  memorialPublicId?: string | null;
+  requiresReference?: boolean;
 };
 
 export type RequestRecord = {
@@ -56,6 +61,7 @@ export type RequestRecord = {
   memberId: string;
   status: RequestStatus;
   relationshipType: string;
+  memorialPublicId?: string | null;
   note: string;
   reference: string;
   reviewerNote: string;
@@ -69,6 +75,8 @@ export function serializeMember(member: SessionMember): MemberDto {
     verifiedAt: member.verifiedAt ? member.verifiedAt.toISOString() : null,
   };
   if (member.relationship) dto.relationship = member.relationship;
+  if (member.status === 'approved' && member.memorialPublicId) dto.memorialPublicId = member.memorialPublicId;
+  if (member.requiresReference) dto.requiresReference = true;
   return dto;
 }
 
@@ -81,6 +89,7 @@ export function serializeRequest(request: RequestRecord): AccessRequestDto {
     reference: request.reference,
   };
   if (request.note) dto.note = request.note;
+  if (request.memorialPublicId) dto.memorialPublicId = request.memorialPublicId;
   if (request.reviewerNote) dto.reviewerNote = request.reviewerNote;
   return dto;
 }

@@ -70,12 +70,11 @@ export function CommunityPanel() {
         />
       ) : (
         <>
-          {posts.slice(0, visible).map((post, index) => (
+          {posts.slice(0, visible).map((post) => (
             <StoryCard
               key={post.id}
               post={post}
-              index={index}
-              onPress={() => navigation.navigate('FamilyStory', { postId: post.id })}
+                  onPress={() => navigation.navigate('FamilyStory', { postId: post.id })}
             />
           ))}
           {visible < posts.length ? (

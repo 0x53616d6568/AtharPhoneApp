@@ -65,7 +65,6 @@ export default function FamilySpaceScreen() {
         <PrivateHeader
           title={TITLES[view]}
           eyebrow="مساحة العائلات"
-          subtitle="خاص — للأعضاء الموثّقين"
           onBack={
             view === 'chats'
               ? () => navigation.navigate('Tabs', { screen: 'Home' })

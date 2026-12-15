@@ -12,7 +12,7 @@ import { ArchMark } from '../components/identity/ArchMark';
 import { ArchiveBanner } from '../components/identity/ArchiveBanner';
 import { MosaicMark } from '../components/identity/MosaicMark';
 import { TunisianFlag } from '../components/identity/TunisianFlag';
-import { colors, layout, radius, spacing } from '../lib/design-tokens';
+import { colors, shadows, layout, radius, spacing } from '../lib/design-tokens';
 import { api } from '../lib/api';
 import { useResource } from '../hooks/useResource';
 import { appT } from '../lib/strings';
@@ -508,6 +508,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.flame,
     alignItems: 'center',
     justifyContent: 'center',
+    ...shadows.red,
   },
   familyBannerText: { flex: 1, gap: 2 },
   familyBannerTitle: { fontSize: 20, lineHeight: 28 },

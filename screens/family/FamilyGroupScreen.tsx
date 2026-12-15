@@ -229,11 +229,10 @@ export default function FamilyGroupScreen() {
               </Text>
             </Card>
           ) : (
-            posts.map((post, index) => (
+            posts.map((post) => (
               <StoryCard
                 key={post.id}
                 post={post}
-                index={index}
                 onPress={() =>
                   navigation.navigate('FamilyStory', { postId: post.id })
                 }

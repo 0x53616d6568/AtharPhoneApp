@@ -111,6 +111,8 @@
       home: [],
       register: [['click', 'السجل']],
       candle: [['click', 'شمعة']],
+      map: [['click', 'الخريطة']],
+      candlelit: [['click', 'شمعة'], ['click', 'أشعل الشمعة']],
       gate: P.gate,
       access: P.gate.concat([['demo', 'لم يبدأ'], ['click', 'طلب الانضمام']]),
       pending: P.gate.concat([['demo', 'قيد المراجعة'], ['click', 'متابعة الطلب']]),
@@ -128,6 +130,7 @@
       settings: P.myspace.concat([['click', 'الخصوصية والإشعارات']]),
       blocked: P.myspace.concat([['click', 'الخصوصية والإشعارات'], ['click', 'الأعضاء المحظورون']]),
       guidelines: P.gate.concat([['click', 'قراءة القواعد والخصوصية']]),
+      appsettings: [['more'], ['click', 'الإعدادات']],
       groupDetail: P.space.concat([['click', 'المجموعات'], ['group']])
     };
 

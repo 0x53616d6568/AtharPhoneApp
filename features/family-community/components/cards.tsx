@@ -4,6 +4,7 @@
  * no engagement badges.
  */
 
+import { FONTS } from '../../../lib/fonts';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Badge, Button, Card, Icon, Text } from '../../../components/ui';
@@ -51,11 +52,9 @@ export function PostStatus({ status }: { status: FamilyPost['status'] }) {
 export function StoryCard({
   post,
   onPress,
-  index,
 }: {
   post: FamilyPost;
   onPress: () => void;
-  index: number;
 }) {
   const { locale } = useLocale();
   return (
@@ -76,11 +75,6 @@ export function StoryCard({
             {formatWhen(post.createdAt, locale)}
           </Text>
         </View>
-        <View style={styles.folio}>
-          <Text variant="caption" style={styles.folioText}>
-            {String(index + 1).padStart(2, '0')}
-          </Text>
-        </View>
       </View>
 
       {post.audience.type === 'group' || post.mine ? (
@@ -98,7 +92,7 @@ export function StoryCard({
       ) : null}
 
       {post.title ? (
-        <UserText variant="h3" style={styles.storyTitle} numberOfLines={2}>
+        <UserText variant="title" style={styles.storyTitle} numberOfLines={2}>
           {post.title}
         </UserText>
       ) : null}
@@ -436,7 +430,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   audienceText: { color: colors.goldInk, flexShrink: 1 },
-  storyTitle: { marginTop: spacing.sm, fontSize: 19, lineHeight: 30 },
+  storyTitle: { marginTop: spacing.sm, fontFamily: FONTS.sansBold, fontSize: 19, lineHeight: 30 },
   storyBody: { marginTop: spacing.xs },
   contentNote: {
     flexDirection: 'row',

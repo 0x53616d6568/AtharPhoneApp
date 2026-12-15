@@ -22,7 +22,7 @@ import {
   Icon,
   Text,
 } from '../../../components/ui';
-import { colors, radius, spacing } from '../../../lib/design-tokens';
+import { colors, radius, shadows, spacing } from '../../../lib/design-tokens';
 import { useLocale } from '../../../lib/locale';
 import { translate } from '../../../lib/translate';
 import { formatWhen } from '../../../features/family-community/utils';
@@ -177,7 +177,7 @@ export function MessagesPanel({ onOpenCommunity }: { onOpenCommunity: () => void
         >
           <View style={styles.communityRow}>
             <View style={styles.communityIcon}>
-              <Icon name="users" size={24} color={colors.onFlame} />
+              <Icon name="users" size={22} color={colors.onFlame} />
             </View>
             <View style={styles.communityText}>
               <Text variant="title">مجتمع العائلات</Text>
@@ -217,12 +217,14 @@ export function MessagesPanel({ onOpenCommunity }: { onOpenCommunity: () => void
                 onBlock={() => void blockPerson(request)}
               />
             ))}
-            <Button
-              label={translate('كل الطلبات ({n})', locale, { n: incoming.length })}
-              variant="ghost"
-              fullWidth
-              onPress={() => navigation.navigate('FamilyRequests')}
-            />
+            {incoming.length > 2 ? (
+              <Button
+                label={translate('كل الطلبات ({n})', locale, { n: incoming.length })}
+                variant="ghost"
+                fullWidth
+                onPress={() => navigation.navigate('FamilyRequests')}
+              />
+            ) : null}
           </>
         ) : null}
 
@@ -355,15 +357,16 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: spacing.lg },
 
   sectionTitle: { marginTop: spacing.lg, marginBottom: spacing.sm },
-  communityCard: { marginBottom: spacing.md },
+  communityCard: { marginBottom: spacing.md, padding: spacing.md },
   communityRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   communityIcon: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     backgroundColor: colors.flame,
     alignItems: 'center',
     justifyContent: 'center',
+    ...shadows.red,
   },
   communityText: { flex: 1, gap: 2 },
 

@@ -202,7 +202,6 @@ export default function FamilyAccessScreen() {
             numberOfLines={4}
             maxLength={600}
             style={styles.textArea}
-            help={`${note.length}/600`}
           />
 
           <Text variant="bodySm" style={styles.privacyNote}>

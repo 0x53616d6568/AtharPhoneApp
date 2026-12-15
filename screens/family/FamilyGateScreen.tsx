@@ -1,55 +1,28 @@
 /**
- * Public gate for the private family space.
+ * Public gate for the private family space — the first portal.
  *
- * It may explain what the space is and who may enter, but it must never preview
- * a member, a story, a group title, a count or a message. The screen renders the
- * server's access state and nothing more.
+ * One calm page, one obvious next step. It states what the space is and
+ * renders the server's access state as a single primary action; details
+ * live in the guidelines. It must never preview a member, a story, a
+ * group title, a count or a message.
  */
 
+import { FONTS } from '../../lib/fonts';
 import React, { useState } from 'react';
-import { AccessibilityInfo, Linking, StyleSheet, View } from 'react-native';
-import {
-  Button,
-  Card,
-  Icon,
-  Screen,
-  Text,
-} from '../../components/ui';
-import { DemoNote } from '../../components/rows';
-import { colors, radius, spacing } from '../../lib/design-tokens';
-import { SITE_BASE } from '../../lib/api';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { Button, Card, Icon, Screen, Text } from '../../components/ui';
+import { colors, spacing } from '../../lib/design-tokens';
 import { useLocale } from '../../lib/locale';
 import { translate } from '../../lib/translate';
 import { useAppNavigation } from '../../navigation/types';
 import { useFamily } from '../../features/family-community/FamilyProvider';
 import {
-  ArchPanel,
   DemoPanel,
   InlineError,
   PrivateHeader,
-  PrivateSeal,
-  SectionLabel,
   UserText,
 } from '../../features/family-community/components/primitives';
 import { ArchMark } from '../../components/identity/ArchMark';
-
-const FACTS = [
-  {
-    icon: 'lock',
-    title: 'لا يراها الزوار',
-    body: 'لا تظهر في البحث ولا في الصفحة العامة. لا نعرض أسماء الأعضاء ولا أعدادهم.',
-  },
-  {
-    icon: 'shield',
-    title: 'لا تُنشر تلقائياً',
-    body: 'ما تكتبه هنا يبقى في المساحة الخاصة. نقله إلى السجل العام يحتاج موافقة منفصلة ومراجعة.',
-  },
-  {
-    icon: 'users',
-    title: 'التحقّق قبل الدخول',
-    body: 'الدخول لمن تتحقّق المؤسسة من صلته بالشهيد. إنشاء حساب لا يكفي.',
-  },
-] as const;
 
 export default function FamilyGateScreen() {
   const navigation = useAppNavigation();
@@ -127,32 +100,16 @@ export default function FamilyGateScreen() {
         />
       }
     >
-      <DemoNote text="بيانات تجريبية: الأسماء والحكايات والمحادثات في هذه المساحة وهميّة ولا تخصّ عائلات حقيقية." />
-
-      <ArchPanel arch style={styles.hero}>
-        <View style={styles.heroHead}>
-          <ArchMark size={44} color={colors.flame} flameColor={colors.gold} />
-          <View style={styles.heroHeadText}>
-            <Text variant="label" style={styles.heroEyebrow}>
-              مساحة خاصة للعائلات
-            </Text>
-            <Text variant="h2" style={styles.heroTitle}>
-              حديثٌ لا يخرج عن أهله
-            </Text>
-          </View>
-        </View>
+      <View style={styles.hero}>
+        <ArchMark size={44} color={colors.flame} flameColor={colors.gold} />
+        <Text variant="h2" style={styles.heroTitle}>
+          حديثٌ لا يخرج عن أهله
+        </Text>
         <UserText variant="body" style={styles.heroBody}>
-          مساحة هادئة للعائلات الموثّقة: حكاية صغيرة، صورة عائلية، موعد لقاء،
-          أو سؤال لا يحتاج إلى جواب فوري. ليست منشوراً عاماً ولا بديلاً عن
-          إرسال شهادة رسمية إلى السجل.
+          مساحة هادئة للعائلات الموثّقة: رسائل ومجموعات وذكريات بين أهلك. لا يراها
+          الزوّار، ولا تظهر في البحث أو في السجل العام.
         </UserText>
-        <View style={styles.heroFoot}>
-          <PrivateSeal light={false} />
-          <Text variant="bodySm" style={styles.heroFootText}>
-            الدخول بعضوية موثّقة فقط
-          </Text>
-        </View>
-      </ArchPanel>
+      </View>
 
       <Card style={styles.actionCard}>
         <Text variant="title">{action.title}</Text>
@@ -178,60 +135,17 @@ export default function FamilyGateScreen() {
         ) : null}
       </Card>
 
-      <SectionLabel hint="ثلاثة حدود ثابتة، لا تتغيّر حسب إعدادات الحساب.">
-        ما يحمي هذه المساحة
-      </SectionLabel>
-      <View style={styles.facts}>
-        {FACTS.map((fact) => (
-          <Card key={fact.title} style={styles.factCard}>
-            <View style={styles.factHead}>
-              <View style={styles.factIcon}>
-                <Icon name={fact.icon} size={18} color={colors.flame2} />
-              </View>
-              <View style={styles.factHeadText}>
-                <Text variant="title">{fact.title}</Text>
-              </View>
-            </View>
-            <Text variant="body">{fact.body}</Text>
-          </Card>
-        ))}
+      <View style={styles.reassurance}>
+        <Icon name="lock" size={16} color={colors.goldInk} />
+        <Text variant="bodySm" style={styles.reassuranceText}>
+          الدخول بعضوية موثّقة فقط. ما تكتبه هنا يبقى داخل المساحة، ولا يُنشر في
+          السجل العام إلا بموافقة منفصلة ومراجعة المؤسسة.
+        </Text>
       </View>
 
-      <SectionLabel>كيف تنضم</SectionLabel>
-      <Card style={styles.stepsCard}>
-        {[
-          ['١', 'تسجيل الدخول', 'بجلسة الموقع نفسها. لا حساب ثانٍ ولا كلمة سرّ جديدة.'],
-          ['٢', 'طلب قصير', 'صلة القرابة وتوضيح اختياري. لا نطلب صور بطاقة هوية.'],
-          ['٣', 'مراجعة يدوية', 'تتحقّق المؤسسة من الصلة، ثم تُفتح المساحة.'],
-        ].map(([number, title, body], index, list) => (
-          <View key={title} style={styles.step}>
-            <View style={styles.stepRail}>
-              <View style={styles.stepNumber}>
-                <Text variant="caption" style={styles.stepNumberText}>
-                  {number}
-                </Text>
-              </View>
-              {index < list.length - 1 ? <View style={styles.stepLine} /> : null}
-            </View>
-            <View style={styles.stepText}>
-              <Text variant="title">{title}</Text>
-              <Text variant="body">{body}</Text>
-            </View>
-          </View>
-        ))}
-      </Card>
-
-      <Text variant="bodySm" style={styles.footnote}>
-        لا ندّعي تشفيراً طرفاً لطرف، ولا نستعمل قصص العائلات لتدريب نماذج آلية
-        ولا لأيّ غرض تسويقي. للحالات العاجلة، تواصل مع المؤسسة عبر موقعها الرسمي.
+      <Text variant="caption" style={styles.footnote}>
+        رسائلك خاصة بالمشاركين. لا ندّعي تشفيراً طرفاً لطرف — التفاصيل في القواعد.
       </Text>
-      <Button
-        label="الموقع الرسمي"
-        variant="ghost"
-        fullWidth
-        onPress={() => void Linking.openURL(`${SITE_BASE}/${locale}/about`)}
-        style={styles.siteButton}
-      />
 
       <DemoPanel />
     </Screen>
@@ -239,57 +153,27 @@ export default function FamilyGateScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { marginTop: spacing.sm, gap: spacing.md },
-  heroHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  heroHeadText: { flex: 1, gap: 2 },
-  heroEyebrow: { color: colors.goldInk },
-  heroTitle: { fontSize: 26, lineHeight: 40 },
-  heroBody: { lineHeight: 30 },
-  heroFoot: {
-    flexDirection: 'row',
+  hero: {
     alignItems: 'center',
     gap: spacing.sm,
-    paddingTop: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.lineSoft,
+    marginTop: spacing.sm,
+    marginBottom: spacing.lg,
+    paddingHorizontal: spacing.md,
   },
-  heroFootText: { flex: 1 },
+  heroTitle: { fontFamily: FONTS.sansBold, fontSize: 28, lineHeight: 42, textAlign: 'center' },
+  heroBody: { textAlign: 'center', lineHeight: 30 },
 
-  facts: { gap: spacing.sm },
-  factCard: { gap: spacing.sm, padding: spacing.md },
-  factHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  factIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.md,
-    backgroundColor: colors.soft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  factHeadText: { flex: 1 },
-  factNumber: { color: colors.goldInk, letterSpacing: 1 },
-
-  stepsCard: { gap: spacing.md },
-  step: { flexDirection: 'row', gap: spacing.md },
-  stepRail: { alignItems: 'center', width: 32 },
-  stepNumber: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: colors.flame,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.panel,
-  },
-  stepNumberText: { color: colors.flame2, fontWeight: '700', fontSize: 14 },
-  stepLine: { flex: 1, width: 1, backgroundColor: colors.line, marginTop: 4 },
-  stepText: { flex: 1, gap: 2, paddingBottom: spacing.sm },
-
-  actionCard: { gap: spacing.sm, marginTop: spacing.lg },
-  actionButton: { marginTop: spacing.xs },
+  actionCard: { gap: spacing.sm },
+  actionButton: { marginTop: spacing.xs, minHeight: 56 },
   authNote: { color: colors.mute, marginTop: spacing.xs },
 
-  footnote: { marginTop: spacing.xl, textAlign: 'center', lineHeight: 24 },
-  siteButton: { marginTop: spacing.sm },
+  reassurance: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    marginTop: spacing.lg,
+  },
+  reassuranceText: { flex: 1 },
+
+  footnote: { textAlign: 'center', marginTop: spacing.md, lineHeight: 22 },
 });

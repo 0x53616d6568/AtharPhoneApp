@@ -4,6 +4,7 @@
  * publish to the public archive.
  */
 
+import { FONTS } from '../../lib/fonts';
 import React, { useMemo, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
@@ -220,7 +221,7 @@ export default function FamilyStoryScreen() {
         ) : null}
 
         {post.title ? (
-          <UserText variant="h2" style={styles.title}>
+          <UserText variant="title" style={styles.title}>
             {post.title}
           </UserText>
         ) : null}
@@ -373,7 +374,7 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   contentNoteText: { color: colors.warn, flex: 1 },
-  title: { fontSize: 24, lineHeight: 38 },
+  title: { fontFamily: FONTS.sansBold, fontSize: 24, lineHeight: 38 },
   body: { lineHeight: 31 },
   ownership: { color: colors.mute },
 

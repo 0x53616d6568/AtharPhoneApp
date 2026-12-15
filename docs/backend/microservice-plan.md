@@ -1,5 +1,12 @@
 # Plan: family space as a microservice
 
+> **Superseded (2026-12-15):** decision taken — no microservice. The web
+> backend (`we-win-those`) will own the family community as a module of
+> the same Next.js server and Postgres database, under website identity
+> (revised D1). `family-service/` in this repo is retained, frozen, as
+> the reference implementation (access logic + tests to port). See
+> [`admin-family-centre.md`](admin-family-centre.md) for the current plan.
+
 Goal: deploy the private family community as its own service, while the rest
 of the mobile app keeps talking to the same public API as the website
 (`/api/v1` on the Next.js server). Nothing public moves; only private family

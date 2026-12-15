@@ -21,6 +21,9 @@ const PRESETS: { label: string; period: Period }[] = [
   { label: 'جانفي 2011', period: { from: '2011-01-01', to: '2011-01-31' } },
 ];
 
+/** 24/12/2010 */
+const DATE_LENGTH = 10;
+
 const shown = (iso?: string) => (iso ? formatShortDate(iso) : '');
 
 export function DateRange({ value, onChange }: { value: Period; onChange: (period: Period) => void }) {
@@ -80,8 +83,8 @@ function DateField({
   const [text, setText] = useState(shown(iso));
   const [error, setError] = useState<string | null>(null);
 
-  const commit = () => {
-    const typed = text.trim();
+  const commit = (value: string) => {
+    const typed = value.trim();
     const parsed = typed ? parseDateInput(typed) : undefined;
     if (parsed === null) {
       setError('اكتب التاريخ هكذا: 24/12/2010');
@@ -96,14 +99,18 @@ function DateField({
       <Field
         label={label}
         value={text}
-        onChangeText={setText}
-        onBlur={commit}
-        onSubmitEditing={commit}
+        onChangeText={(value) => {
+          setText(value);
+          // A complete date applies at once: closing the keyboard does not count as leaving the field.
+          if (value.trim().length === DATE_LENGTH) commit(value);
+        }}
+        onBlur={() => commit(text)}
+        onSubmitEditing={() => commit(text)}
         placeholder="يوم/شهر/سنة"
         accessibilityLabel={`${translate('تاريخ الاستشهاد', locale)}: ${translate(label, locale)}`}
         keyboardType="numbers-and-punctuation"
         returnKeyType="done"
-        maxLength={10}
+        maxLength={DATE_LENGTH}
         error={error}
       />
     </View>

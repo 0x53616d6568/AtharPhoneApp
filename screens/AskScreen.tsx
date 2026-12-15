@@ -1,7 +1,7 @@
 /**
  * Ask Athar — free-text search over the verified register. The website adds a
- * natural-language parser on top; here the query goes straight to `/martyrs`,
- * so answers are always real records, never generated prose.
+ * fuller parser on top; here a governorate or a month becomes a filter and the
+ * rest is searched, so answers are always real records, never generated prose.
  */
 
 import React, { useCallback, useState } from 'react';
@@ -24,7 +24,9 @@ import { SITE_BASE, api, ApiError } from '../lib/api';
 import { formatNumber } from '../lib/format';
 import { localized } from '../lib/i18n';
 import { useLocale } from '../lib/locale';
+import { readQuestion, type QuestionFilters } from '../lib/question';
 import { translate } from '../lib/translate';
+import { useResource } from '../hooks/useResource';
 import { useAppNavigation } from '../navigation/types';
 import type { MartyrSummary } from '../types/api';
 
@@ -45,6 +47,8 @@ export default function AskScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [asked, setAsked] = useState('');
+  const [filters, setFilters] = useState<QuestionFilters>({});
+  const regions = useResource('regions', () => api.listRegions().then((r) => r.data), { cacheKey: 'regions' });
 
   const ask = useCallback(
     async (value: string) => {
@@ -56,7 +60,9 @@ export default function AskScreen() {
       setAsked(clean);
 
       try {
-        const response = await api.searchMartyrs({ q: clean, page_size: 10, sort: 'relevance' });
+        const understood = readQuestion(clean, regions.data ?? []);
+        const response = await api.searchMartyrs({ ...understood, page_size: 10, sort: 'relevance' });
+        setFilters(understood);
         setResults(response.data);
         setTotal(response.meta.total);
       } catch (caught) {
@@ -66,7 +72,7 @@ export default function AskScreen() {
         setLoading(false);
       }
     },
-    [],
+    [regions.data],
   );
 
   return (
@@ -166,7 +172,7 @@ export default function AskScreen() {
             variant="outline"
             fullWidth
             onPress={() =>
-              navigation.navigate('Tabs', { screen: 'Register', params: { q: asked } })
+              navigation.navigate('Tabs', { screen: 'Register', params: filters })
             }
             style={styles.registerButton}
           />

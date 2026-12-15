@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { inRange, parseDateInput } from '../lib/date-input';
 import { localized } from '../lib/i18n';
 import { parseLink, parsePath, plaqueCode } from '../lib/links';
+import { readQuestion } from '../lib/question';
 import { relationLabel } from '../lib/strings';
 import { planWalk } from '../lib/walk';
 
@@ -90,5 +91,22 @@ describe('texts of the register', () => {
     expect(relationLabel('fr', 'الأم')).toBe('La mère');
     expect(relationLabel('en', 'mother')).toBe('Mother');
     expect(relationLabel('fr', 'عمّ')).toBe('عمّ');
+  });
+});
+
+describe('short questions', () => {
+  const regions = [
+    { code: 'kasserine', name: { ar: 'القصرين', fr: 'Kasserine', en: 'Kasserine' } },
+    { code: 'sidi-bouzid', name: { ar: 'سيدي بوزيد', fr: 'Sidi Bouzid', en: 'Sidi Bouzid' } },
+  ];
+  it('turns a governorate and a month into filters', () => {
+    expect(readQuestion('سيدي بوزيد', regions)).toEqual({ region: 'sidi-bouzid' });
+    expect(readQuestion('شهداء القصرين في جانفي', regions)).toEqual({ region: 'kasserine', from: '2011-01-01', to: '2011-01-31' });
+    expect(readQuestion('Martyrs de Kasserine en décembre 2010 ?', regions)).toEqual({ region: 'kasserine', from: '2010-12-01', to: '2010-12-31' });
+    expect(readQuestion('جانفي 2011', regions)).toEqual({ from: '2011-01-01', to: '2011-01-31' });
+  });
+  it('searches the words it does not recognise', () => {
+    expect(readQuestion('عماد', regions)).toEqual({ q: 'عماد' });
+    expect(readQuestion('عماد بالقصرين', [])).toEqual({ q: 'عماد بالقصرين' });
   });
 });

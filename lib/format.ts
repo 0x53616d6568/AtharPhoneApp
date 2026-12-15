@@ -63,12 +63,6 @@ export function formatShortDate(iso: string | null | undefined): string {
   return `${day}/${month}/${date.getFullYear()}`;
 }
 
-export function formatMonthDay(iso: string | null | undefined, locale: Locale = 'ar'): string {
-  const date = parseDate(iso);
-  if (!date) return '—';
-  return `${date.getDate()} ${monthName(date.getMonth(), locale)}`;
-}
-
 export function ageAt(birthDate: string | null | undefined, endDate: string | null | undefined): number | null {
   const birth = parseDate(birthDate);
   const end = parseDate(endDate);
@@ -93,15 +87,6 @@ export function revolutionDay(iso: string): number | null {
   const start = new Date(2010, 11, 17);
   const diff = Math.round((date.getTime() - start.getTime()) / 86_400_000);
   return diff >= 0 && diff < 29 ? diff + 1 : null;
-}
-
-export function arabicDigits(input: string): string {
-  return input;
-}
-
-/** Picks Arabic when present, then French — never returns an empty string. */
-export function pickArabic(ar: string | undefined, fallback = ''): string {
-  return ar && ar.trim().length > 0 ? ar : fallback;
 }
 
 /** Distance in kilometres between two coordinates (haversine). */

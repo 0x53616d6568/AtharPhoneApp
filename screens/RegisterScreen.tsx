@@ -217,7 +217,7 @@ export default function RegisterScreen() {
       {fromCache ? <StaleBanner /> : null}
 
       <View style={styles.summaryRow}>
-        <Text variant="bodySm">
+        <Text variant="bodySm" style={styles.summaryText}>
           {total !== null
             ? `${translate('{n} ملفّ', locale, { n: formatNumber(total) })}${hasFilters ? ` ${translate('مطابق', locale)}` : ''}${activeRegionName ? ` · ${translate('الجهة: {name}', locale, { name: activeRegionName })}` : ''}${from || to ? ` · ${translate('من {from} إلى {to}', locale, { from: from ? formatShortDate(from) : '…', to: to ? formatShortDate(to) : '…' })}` : ''}`
             : translate('نتائج البحث', locale)}
@@ -303,8 +303,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: spacing.md,
     marginBottom: spacing.sm,
   },
+  summaryText: { flexShrink: 1 },
   resetLink: { color: colors.flame2, fontWeight: '700', fontSize: 13 },
   moreButton: { marginTop: spacing.sm },
   inlineError: {

@@ -238,18 +238,6 @@ export const layout = {
   tabBarHeight: 62,
 } as const;
 
-export const theme = {
-  colors,
-  spacing,
-  radius,
-  fontSize,
-  typography,
-  shadows,
-  layout,
-};
-
-export type Theme = typeof theme;
-
 /**
  * Switches the live palette in place. It must run before the UI modules are
  * imported, so their StyleSheets capture the chosen values; the app reloads

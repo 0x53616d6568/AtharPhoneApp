@@ -84,7 +84,11 @@ export default function WalkScreen() {
     try {
       const { granted } = await Location.requestForegroundPermissionsAsync();
       if (!granted) throw Error('denied');
-      const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      const { coords } = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+        // Google's extra accuracy is not needed to find a memorial, and refusing it must not stop the walk.
+        mayShowUserSettingsDialog: false,
+      });
       begin({ at: { latitude: coords.latitude, longitude: coords.longitude }, name: null });
     } catch {
       setDenied(true);

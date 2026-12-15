@@ -113,8 +113,8 @@ async function request<T>(path: string, timeoutMs: number = DEFAULT_TIMEOUT_MS):
 /* ------------------------------------------------------------------ calls */
 
 export const api = {
-  searchMartyrs(params: SearchParams = {}): Promise<Paginated<MartyrSummary>> {
-    return request<Paginated<MartyrSummary>>(
+  async searchMartyrs(params: SearchParams = {}): Promise<Paginated<MartyrSummary>> {
+    const found = await request<Paginated<MartyrSummary>>(
       `/martyrs${buildQuery({
         q: params.q,
         region: params.region,
@@ -126,6 +126,9 @@ export const api = {
         page_size: params.page_size,
       })}`,
     );
+    // `q` reads names only. When no name matches, the words may be a place.
+    if (found.meta.total > 0 || !params.q || params.place) return found;
+    return api.searchMartyrs({ ...params, q: undefined, place: params.q });
   },
 
   getMartyr(publicId: string): Promise<{ data: MartyrDetail }> {

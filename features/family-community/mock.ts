@@ -967,7 +967,3 @@ export class DemoFamilyCommunityClient implements FamilyCommunityClient {
     return this.snapshot;
   }
 }
-
-export function seedDemoSnapshot(): FamilySnapshot {
-  return clone(seedSnapshot());
-}

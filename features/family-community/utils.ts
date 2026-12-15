@@ -45,10 +45,6 @@ export function formatWhen(iso: string, locale: Locale): string {
   return formatDate(iso, locale);
 }
 
-export function formatDay(iso: string, locale: Locale): string {
-  return formatDate(iso, locale);
-}
-
 /** One or two letters for a dignified monogram; never an avatar photo. */
 export function initials(name: string): string {
   const parts = name
@@ -61,10 +57,4 @@ export function initials(name: string): string {
     .map((part) => Array.from(part)[0] ?? '')
     .join('')
     .toUpperCase();
-}
-
-export function pluralMembers(count: number, locale: Locale): string {
-  if (locale === 'fr') return `${count} membres`;
-  if (locale === 'en') return `${count} members`;
-  return `${count} عضواً`;
 }

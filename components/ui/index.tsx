@@ -562,18 +562,7 @@ export function SectionTitle({
   );
 }
 
-/* ------------------------------------------------------------ Stat / KV */
-
-export function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <View style={styles.stat}>
-      <RNText style={styles.statValue}>{value}</RNText>
-      <Text variant="bodySm" style={styles.statLabel}>
-        {label}
-      </Text>
-    </View>
-  );
-}
+/* ------------------------------------------------------------ KeyValue */
 
 export function KeyValue({ label, value }: { label: string; value: string }) {
   return (
@@ -616,10 +605,6 @@ const BADGE_TONES: Record<string, ViewStyle & { color?: string }> = {
 
 export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.divider, style]} />;
-}
-
-export function Spacer({ size = spacing.lg }: { size?: number }) {
-  return <View style={{ height: size }} />;
 }
 
 /* --------------------------------------------------------- State views */
@@ -860,16 +845,6 @@ const styles = StyleSheet.create({
   sectionHint: { marginTop: 2 },
   link: { color: colors.flame2, fontWeight: '600', fontSize: fontSize.md, textAlign: 'left' },
 
-  stat: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm },
-  statValue: {
-    fontSize: 30,
-    lineHeight: 38,
-    fontWeight: '700',
-    color: colors.ink,
-    letterSpacing: 0,
-    textAlign: 'center',
-  },
-  statLabel: { textAlign: 'center', marginTop: 2 },
 
   kvRow: {
     flexDirection: 'row',

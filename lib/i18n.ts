@@ -64,5 +64,3 @@ export function makeT<K extends string>(copy: Copy<K>, locale: Locale) {
   return (key: K, vars?: Record<string, string | number>): string =>
     interpolate(copy[key][locale] || copy[key].ar, vars);
 }
-
-export type Translate<K extends string> = ReturnType<typeof makeT<K>>;

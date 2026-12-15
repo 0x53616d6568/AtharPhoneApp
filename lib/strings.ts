@@ -127,25 +127,7 @@ export function scopeLabel(locale: Locale, key: ScopeKey): string {
   return makeT(scopeCopy, locale)(key);
 }
 
-/* ------------------------------------------------ legacy Arabic-only exports
- * Kept temporarily so screens not yet converted keep compiling. New code uses
- * the *T functions above. */
-
-export const nav = {
-  home: navCopy.home.ar,
-  register: navCopy.register.ar,
-  map: navCopy.map.ar,
-  candle: navCopy.candle.ar,
-  more: navCopy.more.ar,
-} as const;
-
-export const app = {
-  name: appCopy.name.ar,
-  longName: appCopy.longName.ar,
-  tagline: appCopy.tagline.ar,
-  owner: appCopy.owner.ar,
-  demoBanner: appCopy.demoBanner.ar,
-} as const;
+/* Arabic-only labels, still used by the register screen. */
 
 export const common = {
   back: commonCopy.back.ar,
@@ -171,11 +153,3 @@ export const common = {
   optional: commonCopy.optional.ar,
   required: commonCopy.required.ar,
 } as const;
-
-export const relationLabels: Record<string, string> = Object.fromEntries(
-  Object.entries(relationCopy).map(([key, value]) => [key, value.ar]),
-);
-
-export const scopeLabels: Record<string, string> = Object.fromEntries(
-  Object.entries(scopeCopy).map(([key, value]) => [key, value.ar]),
-);

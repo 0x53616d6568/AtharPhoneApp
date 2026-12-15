@@ -127,7 +127,7 @@ function placeMemorials(memorials: MemorialPoint[], clusters: Cluster[], width: 
     const rank = taken.get(hidden) ?? 0;
     taken.set(hidden, rank + 1);
     const angle = -Math.PI / 4 + (rank * Math.PI) / 2;
-    const distance = clusterSize(hidden.members.length) / 2 + 9;
+    const distance = clusterSize(hidden.members.length) / 2 + 12;
     return {
       memorial,
       x: hidden.x + Math.cos(angle) * distance,
@@ -244,6 +244,74 @@ export function TunisiaMap({
   const nameOf = (martyr: MartyrPoint) =>
     locale === 'ar' ? martyr.nameAr : martyr.nameFr || martyr.nameAr;
 
+  const drawCluster = (cluster: Cluster) => {
+    if (cluster.kind === 'group') {
+      const size = clusterSize(cluster.members.length);
+      return (
+        <View
+          key={`group-${cluster.members[0].id}-${cluster.members.length}`}
+          style={[styles.anchor, { left: cluster.x, top: cluster.y }]}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={translate('{n} من الشهداء هنا', locale, {
+              n: cluster.members.length,
+            })}
+            accessibilityHint={translate('اضغط لقراءة الأسماء', locale)}
+            onPress={() => onOpenCluster(cluster.members)}
+            style={({ pressed }) => [
+              styles.touch,
+              // No larger than the circle, so a memorial at its edge keeps its own tap.
+              { left: -size / 2, top: -size / 2, width: size, height: size },
+              pressed && styles.pressed,
+            ]}
+          >
+            <View
+              style={[
+                styles.clusterHalo,
+                { width: size + 12, height: size + 12, borderRadius: (size + 12) / 2 },
+              ]}
+            />
+            <View
+              style={[
+                styles.clusterShadow,
+                { width: size, height: size, borderRadius: size / 2 },
+              ]}
+            />
+            <View
+              style={[
+                styles.cluster,
+                { width: size, height: size, borderRadius: size / 2 },
+              ]}
+            >
+              <Text style={styles.clusterLabel}>{cluster.members.length}</Text>
+            </View>
+          </Pressable>
+        </View>
+      );
+    }
+
+    const name = nameOf(cluster.martyr);
+    return (
+      <View
+        key={`martyr-${cluster.martyr.id}`}
+        style={[styles.anchor, { left: cluster.x, top: cluster.y }]}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={name}
+          onPress={() => onOpenMartyr(cluster.martyr.id, name)}
+          style={({ pressed }) => [styles.touch, pressed && styles.pressed]}
+        >
+          <View style={styles.lightHalo} />
+          <View style={styles.light} />
+        </Pressable>
+      </View>
+    );
+  };
+  const singles = clusters.filter((cluster) => cluster.kind === 'single');
+  const groups = clusters.filter((cluster) => cluster.kind === 'group');
+
   return (
     <View style={styles.wrap}>
       <View style={[styles.stage, { width, height }]}>
@@ -283,69 +351,10 @@ export function TunisiaMap({
           </View>
         ) : null}
 
-        {/* martyr lights, grouped by proximity */}
-        {clusters.map((cluster) => {
-          if (cluster.kind === 'group') {
-            const size = clusterSize(cluster.members.length);
-            return (
-              <View
-                key={`group-${cluster.members[0].id}-${cluster.members.length}`}
-                style={[styles.anchor, { left: cluster.x, top: cluster.y }]}
-              >
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={translate('{n} من الشهداء هنا', locale, {
-                    n: cluster.members.length,
-                  })}
-                  accessibilityHint={translate('اضغط لقراءة الأسماء', locale)}
-                  onPress={() => onOpenCluster(cluster.members)}
-                  style={({ pressed }) => [styles.touch, pressed && styles.pressed]}
-                >
-                  <View
-                    style={[
-                      styles.clusterHalo,
-                      { width: size + 12, height: size + 12, borderRadius: (size + 12) / 2 },
-                    ]}
-                  />
-                  <View
-                    style={[
-                      styles.clusterShadow,
-                      { width: size, height: size, borderRadius: size / 2 },
-                    ]}
-                  />
-                  <View
-                    style={[
-                      styles.cluster,
-                      { width: size, height: size, borderRadius: size / 2 },
-                    ]}
-                  >
-                    <Text style={styles.clusterLabel}>{cluster.members.length}</Text>
-                  </View>
-                </Pressable>
-              </View>
-            );
-          }
+        {singles.map(drawCluster)}
 
-          const name = nameOf(cluster.martyr);
-          return (
-            <View
-              key={`martyr-${cluster.martyr.id}`}
-              style={[styles.anchor, { left: cluster.x, top: cluster.y }]}
-            >
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={name}
-                onPress={() => onOpenMartyr(cluster.martyr.id, name)}
-                style={({ pressed }) => [styles.touch, pressed && styles.pressed]}
-              >
-                <View style={styles.lightHalo} />
-                <View style={styles.light} />
-              </Pressable>
-            </View>
-          );
-        })}
-
-        {/* memorials, moved only when they would cover a count */}
+        {/* memorials, moved only when they would cover a count. Drawn first:
+            where the two touch areas meet, the tap goes to the count. */}
         {places.map(({ memorial, x, y }) => {
           return (
             <View
@@ -365,6 +374,8 @@ export function TunisiaMap({
             </View>
           );
         })}
+
+        {groups.map(drawCluster)}
 
         {/* cartographic labels, drawn last and never blocking a tap */}
         {showLabels && labels.length > 0 ? (
